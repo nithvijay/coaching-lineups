@@ -3,182 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lineup Planner</title>
+<title>Lineups</title>
 <style>
   :root {
-    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5f6b7a; --border: #d9dee5;
-    --accent: #e8590c; --accent-soft: #fff1e8; --on: #2f9e44; --on-soft: #e6f6ea; --off: #c3cad3;
-    --warn: #b54708; --warn-soft: #fff4e0; --chip: #e7eefc; --chip-border: #8fa9e0; --radius: 12px;
+    --bg: #fbfbf9; --text: #1d1d1b; --muted: #6b6b66; --line: #d4d4cf; --faint: #ecece8;
+    --fill: #3a3a36; --accent: #1f4e79; --accent-bg: #e8eef5;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #101317; --card: #181c22; --text: #e8ebef; --muted: #98a2b0; --border: #2c333d;
-      --accent: #ff8a3d; --accent-soft: #2e1f14; --on: #51cf66; --on-soft: #16291b; --off: #3a424d;
-      --warn: #ffb35c; --warn-soft: #2d2213; --chip: #1d2a44; --chip-border: #4a6aa8;
+      --bg: #1a1a19; --text: #e6e6e1; --muted: #9a9a93; --line: #3d3d3a; --faint: #262624;
+      --fill: #cfcfc8; --accent: #8fb4d9; --accent-bg: #23303d;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #101317; --card: #181c22; --text: #e8ebef; --muted: #98a2b0; --border: #2c333d;
-    --accent: #ff8a3d; --accent-soft: #2e1f14; --on: #51cf66; --on-soft: #16291b; --off: #3a424d;
-    --warn: #ffb35c; --warn-soft: #2d2213; --chip: #1d2a44; --chip-border: #4a6aa8;
+    --bg: #1a1a19; --text: #e6e6e1; --muted: #9a9a93; --line: #3d3d3a; --faint: #262624;
+    --fill: #cfcfc8; --accent: #8fb4d9; --accent-bg: #23303d;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 15px/1.4 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
-  main { max-width: 860px; margin: 0 auto; padding: 16px 16px 48px; }
-  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
-  section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
-  h2 { font-size: 1.1rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
-  h2 .step { background: var(--accent); color: #fff; border-radius: 999px; width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: .8rem; flex: none; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; }
+  h1 { font-size: 22px; margin: 8px 0 2px; }
+  .rules { color: var(--muted); margin: 0 0 8px; }
+  section { border-top: 1px solid var(--line); padding: 14px 0 18px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .bar .count { margin-right: auto; }
   button {
-    font: inherit; border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    border-radius: 8px; padding: 8px 12px; cursor: pointer;
+    font: inherit; font-size: 14px; color: var(--text); background: var(--faint);
+    border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; cursor: pointer;
   }
+  button:hover { border-color: var(--muted); }
   .muted { color: var(--muted); }
-  .small { font-size: .85rem; }
-  .note { padding: 10px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); margin-top: 12px; }
+  .small { font-size: 13px; }
+  p { margin: 0 0 8px; }
+  .warn { color: #a3361b; }
+  :root[data-theme="dark"] .warn { color: #f0907a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn { color: #f0907a; } }
 
   /* Players */
-  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 12px 0; }
-  .player {
-    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--bg);
-  }
-  .player.here { border-color: var(--on); background: var(--on-soft); }
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); column-gap: 20px; }
+  .player { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--faint); padding: 4px 0; }
+  .player input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
   .player input[type=text] {
     flex: 1; min-width: 0; font: inherit; color: var(--text); background: transparent;
-    border: 1px solid transparent; border-radius: 6px; padding: 4px 6px;
+    border: 1px solid transparent; border-radius: 2px; padding: 4px 5px;
   }
-  .player input[type=text]:focus { border-color: var(--border); background: var(--card); outline: none; }
-  .player:not(.here) input[type=text] { color: var(--muted); text-decoration: line-through; }
-  .switch { position: relative; width: 44px; height: 26px; flex: none; }
-  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
-  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--off); transition: background .15s; }
-  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
-  .switch input:checked + span { background: var(--on); }
-  .switch input:checked + span::after { transform: translateX(18px); }
-  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .player input[type=text]:hover { border-color: var(--line); }
+  .player input[type=text]:focus { border-color: var(--accent); outline: none; background: var(--bg); }
+  .player.out input[type=text] { color: var(--muted); }
 
-  /* Combos */
-  .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .pill { font-size: .8rem; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
-  .pill.good { background: var(--on-soft); border-color: var(--on); }
-  .pill.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
-  .combos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-  .combo { border: 2px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; background: var(--bg); text-align: left; }
-  .combo.selected { border-color: var(--accent); background: var(--accent-soft); }
-  .combo .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
-  .grid { border-collapse: collapse; width: 100%; font-size: .85rem; }
-  .grid th, .grid td { padding: 2px 4px; text-align: center; }
-  .grid th { color: var(--muted); font-weight: 600; }
-  .grid td.lbl { text-align: left; font-weight: 600; white-space: nowrap; }
-  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--off); vertical-align: middle; }
-  .dot.on { background: var(--on); }
-  .flag { color: var(--warn); font-size: .75rem; }
-  label.toggle { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; color: var(--muted); }
+  /* Shaded quarter cells */
+  .q { display: inline-block; width: 13px; height: 13px; border: 1px solid var(--fill); vertical-align: middle; }
+  .q.on { background: var(--fill); }
 
-  /* Drag & drop assignment */
-  .dnd { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 2.4fr); gap: 12px; align-items: start; }
-  .col-title { font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; }
-  .pool {
-    min-height: 120px; border: 2px dashed var(--border); border-radius: 10px; padding: 6px;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .pool:empty::before { content: "All placed ✓"; color: var(--muted); font-size: .85rem; padding: 6px; }
-  .slots { display: flex; flex-direction: column; gap: 6px; }
-  .slot {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center;
-    border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; background: var(--bg);
-  }
-  .slot .sl { font-weight: 700; font-size: .85rem; color: var(--muted); width: 18px; text-align: center; }
-  .slot .drop {
-    min-height: 38px; border: 2px dashed var(--border); border-radius: 8px; display: flex; align-items: center; padding: 2px;
-  }
-  .slot .drop:has(.pchip) { border-style: solid; border-color: transparent; padding: 0; }
-  .slot .drop:empty::before { content: "drop here"; color: var(--muted); font-size: .8rem; padding: 0 6px; }
-  .slot .pat { display: flex; gap: 3px; align-items: center; white-space: nowrap; }
-  .slot .pat .dot { width: 12px; height: 12px; }
-  .slot .qn { font-size: .8rem; color: var(--muted); margin-left: 4px; min-width: 1.4em; }
-  .qhead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 0 9px 2px; font-size: .7rem; color: var(--muted); }
-  .qhead .pat { display: flex; gap: 3px; }
-  .qhead .pat span { width: 12px; text-align: center; }
-  .over { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft) !important; }
-  .pchip {
-    display: flex; align-items: center; gap: 6px; width: 100%; min-height: 38px; padding: 6px 10px;
-    border-radius: 8px; background: var(--chip); border: 1px solid var(--chip-border);
-    font-weight: 600; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+  /* Arrangements */
+  .arrs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .arr { border: 1px solid var(--line); border-radius: 2px; padding: 6px 8px 8px; cursor: pointer; }
+  .arr.sel { border-color: var(--accent); background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent); }
+  .arr .t { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; }
+  .arr input { margin: 0; accent-color: var(--accent); }
+  .mini { border-collapse: collapse; font-size: 12px; }
+  .mini th { font-weight: normal; color: var(--muted); padding: 0 3px; }
+  .mini td { padding: 1px 3px; text-align: center; }
+  .mini td:first-child { text-align: right; color: var(--muted); padding-right: 6px; }
+
+  /* Slots / drag and drop */
+  .dnd { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 2.6fr); gap: 14px; align-items: start; }
+  .colh { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+  .pool { min-height: 44px; border: 1px dashed var(--line); padding: 4px; display: flex; flex-direction: column; gap: 4px; }
+  .slots { width: 100%; border-collapse: collapse; }
+  .slots th { font-size: 12px; font-weight: normal; color: var(--muted); text-align: center; padding: 0 2px 3px; }
+  .slots td { border-top: 1px solid var(--faint); padding: 3px 2px; text-align: center; }
+  .slots td.n { width: 20px; color: var(--muted); font-size: 13px; }
+  .slots td.d { width: 100%; text-align: left; }
+  .slots td.tot { width: 26px; font-size: 13px; }
+  .drop { min-height: 34px; border: 1px dashed var(--line); }
+  .drop:has(.chip) { border-color: transparent; }
+  .over { background: var(--accent-bg) !important; border-color: var(--accent) !important; border-style: solid !important; }
+  .chip {
+    display: block; width: 100%; padding: 6px 8px; min-height: 34px; border: 1px solid var(--muted); border-radius: 2px;
+    background: var(--bg); cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .pchip::before { content: "⠿"; color: var(--muted); font-weight: 400; }
-  .pchip.selected { outline: 2px solid var(--accent); }
-  .pchip.dragging { opacity: .35; }
-  .ghost { position: fixed; z-index: 100; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: grabbing; transform: rotate(-2deg); }
+  .chip.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-bg); }
+  .chip.dragging { opacity: .3; }
+  .ghost { position: fixed; z-index: 10; pointer-events: none; cursor: grabbing; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
 
   /* Lineup */
-  .lineup { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-  .quarter { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg); }
-  .quarter h3 { margin: 0 0 8px; font-size: 1rem; display: flex; justify-content: space-between; }
-  .quarter ol { margin: 0; padding-left: 20px; }
-  .quarter li { padding: 1px 0; }
-  .quarter .bench { margin-top: 8px; font-size: .85rem; color: var(--muted); }
-  .totals { margin-top: 12px; font-size: .9rem; }
-  .totals table { border-collapse: collapse; width: 100%; }
-  .totals td, .totals th { padding: 4px; border-bottom: 1px solid var(--border); text-align: center; }
-  .totals td:first-child, .totals th:first-child { text-align: left; }
-  .scroll { overflow-x: auto; }
+  .lineup, .mins { width: 100%; border-collapse: collapse; }
+  .lineup th, .mins th { text-align: left; font-size: 13px; color: var(--muted); font-weight: normal; border-bottom: 1px solid var(--text); padding: 4px 6px; }
+  .lineup td { padding: 4px 6px; border-bottom: 1px solid var(--faint); vertical-align: top; width: 25%; }
+  .lineup tr.sit td { color: var(--muted); font-size: 13px; border-bottom: 0; padding-top: 8px; }
+  .mins { margin-top: 18px; }
+  .mins td { padding: 3px 6px; border-bottom: 1px solid var(--faint); }
+  .mins td.c, .mins th.c { text-align: center; }
   @media print {
     body { background: #fff; color: #000; }
     section:not(#lineupSection), .no-print, header { display: none !important; }
-    section { border: 0; padding: 0; }
+    section { border: 0; }
   }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>🏀 Lineup Planner</h1>
-    <p class="sub">5 on the court, 4 quarters. Every kid plays at least 2 quarters, minutes stay as even as possible, and as few kids as possible play 3 quarters in a row.</p>
+    <h1>Lineups</h1>
+    <p class="rules">5 on the floor, 4 quarters, everyone plays at least 2.</p>
   </header>
 
   <section>
-    <h2><span class="step">1</span>Players</h2>
-    <div class="row">
-      <span id="countText"></span>
-      <button type="button" id="allBtn" class="small">All here</button>
-      <button type="button" id="resetNamesBtn" class="small">Reset names</button>
+    <h2>Players</h2>
+    <div class="bar">
+      <span class="count" id="countText"></span>
+      <button type="button" id="allBtn">All here</button>
+      <button type="button" id="resetNamesBtn">Reset names</button>
     </div>
     <div class="players" id="players"></div>
-    <p class="muted small" style="margin:0">Toggle who's here. Tap a name to rename it. Names are saved on this device only.</p>
+    <p class="muted small" style="margin-top:8px">Check who's here. Click a name to change it (saved in this browser only).</p>
     <div id="countNote"></div>
   </section>
 
   <section>
-    <h2><span class="step">2</span>Playing-time combinations</h2>
+    <h2>Rotation</h2>
     <div id="comboSummary"></div>
-    <div class="row" id="showAllRow" style="margin-bottom:12px">
-      <label class="toggle"><input type="checkbox" id="showAll"> Also show combinations with more 3-in-a-row</label>
-    </div>
-    <div class="combos" id="combos"></div>
+    <div class="arrs" id="combos"></div>
+    <label class="small muted" id="showAllRow" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px">
+      <input type="checkbox" id="showAll"> Show rotations with more kids going 3 straight
+    </label>
   </section>
 
   <section>
-    <h2><span class="step">3</span>Assign players to slots</h2>
-    <div class="row" style="margin-bottom:12px">
+    <h2>Slots</h2>
+    <div class="bar">
+      <span class="count small muted">Drag names into slots.</span>
       <button type="button" id="fillBtn">Fill in order</button>
-      <button type="button" id="shuffleBtn">🔀 Shuffle</button>
+      <button type="button" id="shuffleBtn">Shuffle</button>
       <button type="button" id="clearAssignBtn">Clear</button>
     </div>
     <div id="assign"></div>
   </section>
 
   <section id="lineupSection">
-    <h2><span class="step">4</span>Game lineup</h2>
+    <h2>Lineup</h2>
     <div id="lineup"></div>
-    <div class="row no-print" style="margin-top:12px"><button type="button" onclick="window.print()">🖨️ Print</button></div>
+    <div class="no-print" style="margin-top:12px"><button type="button" onclick="window.print()">Print</button></div>
   </section>
 </main>
 
@@ -211,6 +182,8 @@
   const hereList = () => IDS.filter((i) => state.here.has(i));
   const N = () => state.here.size;
   const validN = () => N() >= MIN_N && N() <= MAX_N;
+  const cells = (m) => [0, 1, 2, 3].map((q) => `<span class="q ${(m >> q) & 1 ? "on" : ""}"></span>`);
+  const star = (m) => (E.threeInRow(m) ? "*" : "");
 
   const cache = {};
   const getCombos = (n) => (cache[n] ||= E.combinations(n));
@@ -224,21 +197,16 @@
   // ---------- Players ----------
   function renderPlayers() {
     $("players").innerHTML = IDS.map((id) => `
-      <div class="player ${state.here.has(id) ? "here" : ""}">
-        <label class="switch" title="Here / not here">
-          <input type="checkbox" data-here="${id}" ${state.here.has(id) ? "checked" : ""} aria-label="${esc(nameOf(id))} is here">
-          <span></span>
-        </label>
+      <div class="player ${state.here.has(id) ? "" : "out"}">
+        <input type="checkbox" data-here="${id}" ${state.here.has(id) ? "checked" : ""} aria-label="${esc(nameOf(id))} is here">
         <input type="text" data-name="${id}" value="${esc(nameOf(id))}" maxlength="24" aria-label="Name for player ${DEFAULT_NAMES[id]}" autocomplete="off">
       </div>`).join("");
   }
 
   function renderCount() {
     const n = N();
-    $("countText").innerHTML = `<strong>${n}</strong> of 8 here`;
-    let note = "";
-    if (n < MIN_N) note = `You need at least ${MIN_N} players to field a team (have ${n}).`;
-    $("countNote").innerHTML = note ? `<div class="note">${note}</div>` : "";
+    $("countText").textContent = `${n} here`;
+    $("countNote").innerHTML = n < MIN_N ? `<p class="warn">Need at least ${MIN_N} to play.</p>` : "";
   }
 
   $("players").addEventListener("change", (e) => {
@@ -246,7 +214,7 @@
     if (h === undefined) return;
     const id = +h;
     e.target.checked ? state.here.add(id) : state.here.delete(id);
-    e.target.closest(".player").classList.toggle("here", e.target.checked);
+    e.target.closest(".player").classList.toggle("out", !e.target.checked);
     save(); onPresenceChange();
   });
   $("players").addEventListener("input", (e) => {
@@ -271,29 +239,18 @@
     renderCount(); renderCombos(); renderAssign(); renderLineup();
   }
 
-  // ---------- Combos ----------
-  function patternGrid(slots) {
-    const head = `<tr><th></th>${[1, 2, 3, 4].map((q) => `<th>Q${q}</th>`).join("")}<th></th></tr>`;
-    const rows = slots.map((m, i) => `
-      <tr>
-        <td class="lbl">Slot ${i + 1}</td>
-        ${[0, 1, 2, 3].map((q) => `<td><span class="dot ${(m >> q) & 1 ? "on" : ""}"></span></td>`).join("")}
-        <td class="flag">${E.threeInRow(m) ? (E.popcount(m) === 4 ? "all 4" : "3 in a row") : ""}</td>
-      </tr>`).join("");
-    return `<table class="grid">${head}${rows}</table>`;
-  }
-
-  function explain(n) {
-    if (n === 5) return "With 5 players everyone plays every quarter.";
-    if (n === 6) return "Only 1 player sits each quarter, so 2 kids must play all 4 and the kids who sit Q1 or Q4 play 3 straight. This is unavoidable.";
-    if (n === 7) return "2 kids sit each quarter. Only Q2 and Q3 sit-outs break up a 3-quarter stint, and there are just 4 of those spots for 6 three-quarter kids, so 2 kids will play 3 in a row.";
+  // ---------- Rotations ----------
+  function why(n) {
+    if (n === 5) return "Everyone plays all 4.";
+    if (n === 6) return "Only 1 sits each quarter, so 2 kids play all 4, and whoever sits Q1 or Q4 plays 3 straight. No way around it.";
+    if (n === 7) return "2 sit each quarter. Sitting Q2 or Q3 is the only way to break up 3 quarters, and there are 4 of those spots for 6 kids, so 2 kids go 3 straight.";
     return "";
   }
 
   function renderCombos() {
     const sum = $("comboSummary"), box = $("combos");
     if (!validN()) {
-      sum.innerHTML = `<p class="muted">Mark at least ${MIN_N} players as here to see the options.</p>`;
+      sum.innerHTML = `<p class="muted">Check in at least ${MIN_N} players.</p>`;
       box.innerHTML = "";
       $("showAllRow").hidden = true;
       return;
@@ -305,31 +262,26 @@
     const split = Object.keys(counts).sort((a, b) => b - a).map((q) => `${counts[q]} play ${q}`).join(", ");
     const best = r.combos.filter((c) => c.threeInRow === r.minThree).length;
     $("showAllRow").hidden = best === r.combos.length;
-    sum.innerHTML = `
-      <div class="summary">
-        <span class="pill">${n} players · 20 player-quarters</span>
-        <span class="pill">Most even: ${split}</span>
-        <span class="pill ${r.minThree ? "warn" : "good"}">Fewest kids playing 3+ in a row: ${r.minThree}</span>
-        <span class="pill">${best} best combination${best === 1 ? "" : "s"} · ${r.combos.length} total</span>
-      </div>
-      ${r.minThree ? `<p class="muted small" style="margin:0 0 12px">${explain(n)}</p>` : ""}`;
+    const straight = r.minThree === 0 ? "Nobody has to play 3 straight." : `${r.minThree} kid${r.minThree === 1 ? "" : "s"} will play 3 or more straight. ${why(n)}`;
+    sum.innerHTML = `<p>${n} players: ${split} quarters. ${straight}</p>
+      <p class="muted small">${best === 1 ? "1 rotation works" : `${best} rotations work`}${best < r.combos.length ? ` (${r.combos.length} if you allow more 3-straight)` : ""}. Pick one.</p>`;
+
     const list = visibleCombos();
     if (state.comboIdx >= list.length) state.comboIdx = 0;
     box.innerHTML = list.map((c, i) => `
-      <button type="button" class="combo ${i === state.comboIdx ? "selected" : ""}" data-c="${i}">
-        <div class="head">
-          <strong>Option ${i + 1}</strong>
-          <span class="pill ${c.threeInRow ? "warn" : "good"}">${c.threeInRow} play 3+ in a row</span>
-        </div>
-        ${patternGrid(c.slots)}
-        <div class="muted small" style="margin-top:6px">${c.benchedInRow} sit${c.benchedInRow === 1 ? "s" : ""} 2 quarters in a row</div>
-      </button>`).join("");
+      <label class="arr ${i === state.comboIdx ? "sel" : ""}">
+        <span class="t"><input type="radio" name="rot" value="${i}" ${i === state.comboIdx ? "checked" : ""}>
+          Rotation ${i + 1}${c.threeInRow !== r.minThree ? ` <span class="muted">(${c.threeInRow} go 3 straight)</span>` : ""}</span>
+        <table class="mini">
+          <tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th></th></tr>
+          ${c.slots.map((m, s) => `<tr><td>${s + 1}</td>${cells(m).map((x) => `<td>${x}</td>`).join("")}<td>${star(m)}</td></tr>`).join("")}
+        </table>
+      </label>`).join("");
   }
 
-  $("combos").addEventListener("click", (e) => {
-    const c = e.target.closest("[data-c]");
-    if (!c) return;
-    state.comboIdx = +c.dataset.c;
+  $("combos").addEventListener("change", (e) => {
+    if (e.target.name !== "rot") return;
+    state.comboIdx = +e.target.value;
     renderCombos(); renderAssign(); renderLineup();
   });
   $("showAll").onchange = (e) => {
@@ -339,7 +291,7 @@
     renderCombos(); renderAssign(); renderLineup();
   };
 
-  // ---------- Assignment (drag & drop) ----------
+  // ---------- Slots (drag and drop) ----------
   function fill(shuffle) {
     const ids = hereList();
     if (shuffle) for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
@@ -349,34 +301,34 @@
   $("shuffleBtn").onclick = () => { fill(true); renderAssign(); renderLineup(); };
   $("clearAssignBtn").onclick = () => { state.assign = []; renderAssign(); renderLineup(); };
 
-  const chip = (id, from) => `<div class="pchip" data-id="${id}" data-from="${from}">${esc(nameOf(id))}</div>`;
+  const chip = (id, from) => `<div class="chip" data-id="${id}" data-from="${from}">${esc(nameOf(id))}</div>`;
 
   function renderAssign() {
     const combo = selectedCombo();
     const el = $("assign");
-    if (!combo) { el.innerHTML = '<p class="muted">Pick a combination first.</p>'; return; }
+    if (!combo) { el.innerHTML = '<p class="muted">Pick a rotation first.</p>'; return; }
     const placed = new Set(state.assign.filter((v) => v != null));
     const pool = hereList().filter((id) => !placed.has(id));
     el.innerHTML = `
       <div class="dnd">
         <div>
-          <p class="col-title">Players</p>
+          <p class="colh">Not placed</p>
           <div class="pool" data-drop="pool">${pool.map((id) => chip(id, "pool")).join("")}</div>
         </div>
         <div>
-          <p class="col-title">Slots</p>
-          <div class="qhead"><span style="width:18px"></span><span></span><span class="pat"><span>1</span><span>2</span><span>3</span><span>4</span><span style="width:1.6em"></span></span></div>
-          <div class="slots">
+          <table class="slots">
+            <tr><th></th><th style="text-align:left">Slot</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th></th></tr>
             ${combo.slots.map((m, i) => `
-              <div class="slot">
-                <span class="sl">${i + 1}</span>
-                <div class="drop" data-drop="${i}">${state.assign[i] != null ? chip(state.assign[i], i) : ""}</div>
-                <span class="pat">${[0, 1, 2, 3].map((q) => `<span class="dot ${(m >> q) & 1 ? "on" : ""}"></span>`).join("")}<span class="qn">${E.popcount(m)}${E.threeInRow(m) ? '<span class="flag">●</span>' : ""}</span></span>
-              </div>`).join("")}
-          </div>
+              <tr>
+                <td class="n">${i + 1}</td>
+                <td class="d"><div class="drop" data-drop="${i}">${state.assign[i] != null ? chip(state.assign[i], i) : ""}</div></td>
+                ${cells(m).map((x) => `<td>${x}</td>`).join("")}
+                <td class="tot">${E.popcount(m)}${star(m)}</td>
+              </tr>`).join("")}
+          </table>
         </div>
       </div>
-      <p class="muted small" style="margin:10px 0 0">Drag a player onto a slot. Dropping on a filled slot swaps the two players. You can also tap a player, then tap where they should go. <span class="flag">●</span> = plays 3+ quarters in a row.</p>`;
+      <p class="muted small" style="margin-top:8px">Drop on a filled slot to swap. On a phone you can also tap a name, then tap where it goes. * plays 3 or more straight.</p>`;
   }
 
   function move(id, from, to) {
@@ -397,7 +349,7 @@
   const clearOver = () => document.querySelectorAll(".over").forEach((n) => n.classList.remove("over"));
 
   $("assign").addEventListener("pointerdown", (e) => {
-    const c = e.target.closest(".pchip");
+    const c = e.target.closest(".chip");
     if (!c || e.button > 0) return;
     e.preventDefault();
     const r = c.getBoundingClientRect();
@@ -409,7 +361,7 @@
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
       const g = drag.chip.cloneNode(true);
-      g.classList.add("ghost"); g.classList.remove("selected");
+      g.classList.add("ghost"); g.classList.remove("sel");
       g.style.width = drag.w + "px";
       document.body.appendChild(g);
       drag.ghost = g;
@@ -420,7 +372,6 @@
     clearOver();
     const t = targetAt(e.clientX, e.clientY);
     if (t) t.classList.add("over");
-    // Auto-scroll near the viewport edges
     const edge = 60;
     if (e.clientY < edge) window.scrollBy(0, -12);
     else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 12);
@@ -441,7 +392,6 @@
       return;
     }
     if (cancelled) return;
-    // Tap: select, or complete a tap-to-move
     if (selected && selected.id !== d.id) {
       const s = selected; selected = null;
       move(s.id, s.from, d.from);
@@ -449,15 +399,14 @@
       selected = null; renderAssign();
     } else {
       selected = { id: d.id, from: d.from };
-      d.chip.classList.add("selected");
+      d.chip.classList.add("sel");
     }
   }
   window.addEventListener("pointerup", (e) => endDrag(e, false));
   window.addEventListener("pointercancel", (e) => endDrag(e, true));
 
-  // Tap on an empty slot / pool area while a player is selected
   $("assign").addEventListener("click", (e) => {
-    if (!selected || e.target.closest(".pchip")) return;
+    if (!selected || e.target.closest(".chip")) return;
     const t = e.target.closest("[data-drop]");
     if (!t) return;
     const s = selected; selected = null;
@@ -468,27 +417,22 @@
   function renderLineup() {
     const combo = selectedCombo();
     const el = $("lineup");
-    if (!combo) { el.innerHTML = '<p class="muted">Your quarter-by-quarter lineup will show here.</p>'; return; }
-    const label = (i) => (state.assign[i] != null ? esc(nameOf(state.assign[i])) : `<span class="muted">Slot ${i + 1}</span>`);
+    if (!combo) { el.innerHTML = '<p class="muted">Nothing yet.</p>'; return; }
+    const label = (i) => (state.assign[i] != null ? esc(nameOf(state.assign[i])) : `<span class="muted">slot ${i + 1}</span>`);
     const missing = combo.slots.filter((_, i) => state.assign[i] == null).length;
 
-    const quarters = [0, 1, 2, 3].map((q) => {
-      const on = [], off = [];
-      combo.slots.forEach((m, i) => ((m >> q) & 1 ? on : off).push(label(i)));
-      return `<div class="quarter">
-        <h3><span>Quarter ${q + 1}</span><span class="muted small">${on.length} on</span></h3>
-        <ol>${on.map((n) => `<li>${n}</li>`).join("")}</ol>
-        ${off.length ? `<div class="bench">Sitting: ${off.join(", ")}</div>` : ""}
-      </div>`;
-    }).join("");
+    const on = [0, 1, 2, 3].map((q) => combo.slots.map((m, i) => ((m >> q) & 1 ? i : -1)).filter((i) => i >= 0));
+    const off = [0, 1, 2, 3].map((q) => combo.slots.map((m, i) => ((m >> q) & 1 ? -1 : i)).filter((i) => i >= 0));
+    const rows = [0, 1, 2, 3, 4].map((r) => `<tr>${on.map((list) => `<td>${label(list[r])}</td>`).join("")}</tr>`).join("");
+    const sit = off.some((l) => l.length) ? `<tr class="sit">${off.map((l) => `<td>${l.length ? "Sit: " + l.map(label).join(", ") : ""}</td>`).join("")}</tr>` : "";
 
-    const totals = `<div class="totals scroll"><table>
-      <tr><th>Player</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Total</th></tr>
-      ${combo.slots.map((m, i) => `<tr><td>${label(i)}</td>${[0, 1, 2, 3].map((q) => `<td>${(m >> q) & 1 ? "✔︎" : ""}</td>`).join("")}<td>${E.popcount(m)}${E.threeInRow(m) ? ' <span class="flag">●</span>' : ""}</td></tr>`).join("")}
-    </table></div>`;
+    const mins = `<table class="mins">
+      <tr><th>Player</th><th class="c">Q1</th><th class="c">Q2</th><th class="c">Q3</th><th class="c">Q4</th><th class="c">Qtrs</th></tr>
+      ${combo.slots.map((m, i) => `<tr><td>${label(i)}</td>${[0, 1, 2, 3].map((q) => `<td class="c">${(m >> q) & 1 ? "X" : ""}</td>`).join("")}<td class="c">${E.popcount(m)}${star(m)}</td></tr>`).join("")}
+    </table>`;
 
-    el.innerHTML = (missing ? `<div class="note" style="margin:0 0 12px">${missing} slot${missing === 1 ? "" : "s"} still need a player.</div>` : "") +
-      `<div class="lineup">${quarters}</div>` + totals;
+    el.innerHTML = (missing ? `<p class="warn">${missing} slot${missing === 1 ? "" : "s"} empty.</p>` : "") +
+      `<table class="lineup"><tr><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>${rows}${sit}</table>` + mins;
   }
 
   fill(false);
