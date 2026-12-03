@@ -8,6 +8,8 @@ Interactive page for planning youth basketball lineups: 5 on the court, 4 quarte
 
 Renamed player names are stored only in your browser (localStorage), never in this repo. "Reset names" restores A–H.
 
+Share names with a link: `?a=Ava&b=Ben&c=Cal` (one key per player letter; "Copy link" builds it for you).
+
 Live: https://nithvijay.github.io/coaching-lineups/
 
 Deploys automatically to GitHub Pages on every push to `main` (`.github/workflows/pages.yml`).

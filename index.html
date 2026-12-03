@@ -4,141 +4,179 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lineups</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>try { const t = localStorage.getItem("lp2.theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fbfbf9; --text: #1d1d1b; --muted: #6b6b66; --line: #d4d4cf; --faint: #ecece8;
-    --fill: #3a3a36; --accent: #1f4e79; --accent-bg: #e8eef5;
+    --paper: #f3efe6; --panel: #fffdf8; --ink: #1c2633; --muted: #6e7480; --line: #e0d9cb;
+    --navy: #1f3552; --navy-ink: #f4f1ea; --orange: #d9581e; --orange-soft: #fbe6da;
+    --cell-off: #e7e1d4; --bar: #1f3552; --bar-ink: #f4f1ea;
+    color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #1a1a19; --text: #e6e6e1; --muted: #9a9a93; --line: #3d3d3a; --faint: #262624;
-      --fill: #cfcfc8; --accent: #8fb4d9; --accent-bg: #23303d;
+      --paper: #15181d; --panel: #1d2128; --ink: #e9e5dc; --muted: #8d93a0; --line: #2e333c;
+      --navy: #8eb0d8; --navy-ink: #10161f; --orange: #f08a52; --orange-soft: #3a2519;
+      --cell-off: #2c313a; --bar: #0f1216; --bar-ink: #e9e5dc;
+      color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #1a1a19; --text: #e6e6e1; --muted: #9a9a93; --line: #3d3d3a; --faint: #262624;
-    --fill: #cfcfc8; --accent: #8fb4d9; --accent-bg: #23303d;
+    --paper: #15181d; --panel: #1d2128; --ink: #e9e5dc; --muted: #8d93a0; --line: #2e333c;
+    --navy: #8eb0d8; --navy-ink: #10161f; --orange: #f08a52; --orange-soft: #3a2519;
+    --cell-off: #2c313a; --bar: #0f1216; --bar-ink: #e9e5dc;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.4 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.45 "Barlow", -apple-system, Helvetica, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; }
-  h1 { font-size: 22px; margin: 8px 0 2px; }
-  .rules { color: var(--muted); margin: 0 0 8px; }
-  section { border-top: 1px solid var(--line); padding: 14px 0 18px; }
-  h2 { font-size: 16px; margin: 0 0 10px; }
-  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
-  .bar .count { margin-right: auto; }
+  .top { background: var(--bar); color: var(--bar-ink); border-bottom: 3px solid var(--orange); }
+  .top div { max-width: 880px; margin: 0 auto; padding: 14px 16px 12px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .top h1 { font: 700 28px/1 "Barlow Condensed", sans-serif; letter-spacing: .02em; text-transform: uppercase; margin: 0; }
+  .top span { opacity: .75; font-size: 14px; }
+  .top .theme { opacity: 1; margin-left: auto; display: inline-flex; border: 1px solid rgba(255,255,255,.3); border-radius: 4px; overflow: hidden; align-self: center; }
+  .theme button { border: 0; border-radius: 0; color: var(--bar-ink); padding: 4px 10px; font-size: 13px; opacity: .7; }
+  .theme button + button { border-left: 1px solid rgba(255,255,255,.3); }
+  .theme button[aria-pressed="true"] { background: var(--orange); color: #fff; opacity: 1; }
+  .theme button:hover { opacity: 1; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px 16px 48px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin-bottom: 14px; }
+  .sh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { font: 700 20px/1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .03em; margin: 0; margin-right: auto; }
   button {
-    font: inherit; font-size: 14px; color: var(--text); background: var(--faint);
-    border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; cursor: pointer;
+    font: 500 14px "Barlow", sans-serif; color: var(--ink); background: transparent;
+    border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; cursor: pointer;
   }
-  button:hover { border-color: var(--muted); }
+  button:hover { border-color: var(--ink); }
   .muted { color: var(--muted); }
-  .small { font-size: 13px; }
+  .small { font-size: 14px; }
   p { margin: 0 0 8px; }
-  .warn { color: #a3361b; }
-  :root[data-theme="dark"] .warn { color: #f0907a; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn { color: #f0907a; } }
+  .warn { color: var(--orange); font-weight: 500; }
+  .num { font: 700 18px "Barlow Condensed", sans-serif; }
 
   /* Players */
-  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); column-gap: 20px; }
-  .player { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--faint); padding: 4px 0; }
-  .player input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: none; }
-  .player input[type=text] {
-    flex: 1; min-width: 0; font: inherit; color: var(--text); background: transparent;
-    border: 1px solid transparent; border-radius: 2px; padding: 4px 5px;
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .player {
+    display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--paper);
   }
-  .player input[type=text]:hover { border-color: var(--line); }
-  .player input[type=text]:focus { border-color: var(--accent); outline: none; background: var(--bg); }
-  .player.out input[type=text] { color: var(--muted); }
+  .player.here { background: var(--panel); border-color: var(--navy); }
+  .player input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--navy); flex: none; cursor: pointer; }
+  .player input[type=text] {
+    flex: 1; min-width: 0; font: 500 16px "Barlow", sans-serif; color: var(--ink); background: transparent;
+    border: 0; border-bottom: 1px dashed transparent; padding: 5px 2px; border-radius: 0;
+  }
+  .player input[type=text]:hover { border-bottom-color: var(--line); }
+  .player input[type=text]:focus { border-bottom-color: var(--orange); outline: none; }
+  .player:not(.here) input[type=text] { color: var(--muted); }
 
-  /* Shaded quarter cells */
-  .q { display: inline-block; width: 13px; height: 13px; border: 1px solid var(--fill); vertical-align: middle; }
-  .q.on { background: var(--fill); }
+  /* Quarter cells */
+  .q { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--cell-off); vertical-align: middle; }
+  .q.on { background: var(--navy); }
+  .qrow { display: inline-flex; gap: 3px; }
 
-  /* Arrangements */
-  .arrs { display: flex; flex-wrap: wrap; gap: 10px; }
-  .arr { border: 1px solid var(--line); border-radius: 2px; padding: 6px 8px 8px; cursor: pointer; }
-  .arr.sel { border-color: var(--accent); background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent); }
-  .arr .t { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-bottom: 4px; }
-  .arr input { margin: 0; accent-color: var(--accent); }
-  .mini { border-collapse: collapse; font-size: 12px; }
-  .mini th { font-weight: normal; color: var(--muted); padding: 0 3px; }
-  .mini td { padding: 1px 3px; text-align: center; }
-  .mini td:first-child { text-align: right; color: var(--muted); padding-right: 6px; }
+  /* Rotations */
+  .opts { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 14px; color: var(--muted); }
+  .opts input { accent-color: var(--orange); width: 16px; height: 16px; margin: 0; }
+  .arrs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .arr {
+    flex: none; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px 10px;
+    cursor: pointer; background: var(--panel); position: relative;
+  }
+  .arr input { position: absolute; opacity: 0; pointer-events: none; }
+  .arr.sel { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+  .arr .t { font: 700 15px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 6px; display: block; }
+  .arr.sel .t { color: var(--orange); }
+  .arr .t small { font: 500 12px "Barlow", sans-serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .mini { border-collapse: collapse; font-size: 11px; }
+  .mini th { font-weight: 500; color: var(--muted); padding: 0 2px 2px; }
+  .mini td { padding: 1px 2px; text-align: center; line-height: 0; }
+  .mini td:first-child { color: var(--muted); padding-right: 5px; line-height: 1; text-align: right; }
+  .mini td.st { color: var(--orange); line-height: 1; width: 8px; }
 
-  /* Slots / drag and drop */
-  .dnd { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(0, 2.6fr); gap: 14px; align-items: start; }
-  .colh { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
-  .pool { min-height: 44px; border: 1px dashed var(--line); padding: 4px; display: flex; flex-direction: column; gap: 4px; }
-  .slots { width: 100%; border-collapse: collapse; }
-  .slots th { font-size: 12px; font-weight: normal; color: var(--muted); text-align: center; padding: 0 2px 3px; }
-  .slots td { border-top: 1px solid var(--faint); padding: 3px 2px; text-align: center; }
-  .slots td.n { width: 20px; color: var(--muted); font-size: 13px; }
-  .slots td.d { width: 100%; text-align: left; }
-  .slots td.tot { width: 26px; font-size: 13px; }
-  .drop { min-height: 34px; border: 1px dashed var(--line); }
+  /* Slots / magnet board */
+  .dnd { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(0, 2.8fr); gap: 16px; align-items: start; }
+  .colh { font: 700 14px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+  .pool { min-height: 46px; border-radius: 4px; background: var(--paper); padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+  .slot { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 30px; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .slot:last-child { border-bottom: 0; }
+  .slot .n { font: 700 16px "Barlow Condensed", sans-serif; color: var(--muted); text-align: right; }
+  .slot .tot { font-size: 14px; color: var(--muted); }
+  .slot .tot b { color: var(--orange); font-weight: 600; }
+  .slothead { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 30px; gap: 8px; font-size: 11px; color: var(--muted); padding-bottom: 2px; }
+  .slothead .qrow span { width: 12px; text-align: center; }
+  .drop { min-height: 36px; border-radius: 18px; border: 1.5px dashed var(--line); }
   .drop:has(.chip) { border-color: transparent; }
-  .over { background: var(--accent-bg) !important; border-color: var(--accent) !important; border-style: solid !important; }
+  .over { border-color: var(--orange) !important; border-style: solid !important; background: var(--orange-soft) !important; }
   .chip {
-    display: block; width: 100%; padding: 6px 8px; min-height: 34px; border: 1px solid var(--muted); border-radius: 2px;
-    background: var(--bg); cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+    display: block; width: 100%; min-height: 36px; padding: 7px 14px; border-radius: 18px;
+    background: var(--navy); color: var(--navy-ink); font-weight: 600;
+    cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .chip.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-bg); }
-  .chip.dragging { opacity: .3; }
-  .ghost { position: fixed; z-index: 10; pointer-events: none; cursor: grabbing; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .chip.sel { background: var(--orange); color: #fff; }
+  .chip.dragging { opacity: .25; }
+  .ghost { position: fixed; z-index: 10; pointer-events: none; cursor: grabbing; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
 
   /* Lineup */
-  .lineup, .mins { width: 100%; border-collapse: collapse; }
-  .lineup th, .mins th { text-align: left; font-size: 13px; color: var(--muted); font-weight: normal; border-bottom: 1px solid var(--text); padding: 4px 6px; }
-  .lineup td { padding: 4px 6px; border-bottom: 1px solid var(--faint); vertical-align: top; width: 25%; }
-  .lineup tr.sit td { color: var(--muted); font-size: 13px; border-bottom: 0; padding-top: 8px; }
-  .mins { margin-top: 18px; }
-  .mins td { padding: 3px 6px; border-bottom: 1px solid var(--faint); }
-  .mins td.c, .mins th.c { text-align: center; }
+  .quarters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .quarter { padding: 10px 12px; border-left: 1px solid var(--line); }
+  .quarter:first-child { border-left: 0; }
+  .quarter h3 { font: 700 22px/1 "Barlow Condensed", sans-serif; margin: 0 0 8px; color: var(--orange); }
+  .quarter ol { list-style: none; margin: 0; padding: 0; }
+  .quarter li { padding: 3px 0; font-weight: 500; border-bottom: 1px dotted var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .quarter .sit { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 560px) {
+    .quarters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .quarter:nth-child(3) { border-left: 0; }
+    .quarter:nth-child(n+3) { border-top: 1px solid var(--line); }
+  }
+  .mins { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 15px; }
+  .mins th { font: 700 13px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); text-align: center; padding: 4px; border-bottom: 1px solid var(--line); }
+  .mins th:first-child, .mins td:first-child { text-align: left; }
+  .mins td { padding: 4px; text-align: center; border-bottom: 1px solid var(--line); }
+  .mins tr:last-child td { border-bottom: 0; }
+  .mins .star { color: var(--orange); }
   @media print {
-    body { background: #fff; color: #000; }
-    section:not(#lineupSection), .no-print, header { display: none !important; }
-    section { border: 0; }
+    body { background: #fff; }
+    .top, section:not(#lineupSection), .no-print { display: none !important; }
+    section { border: 0; padding: 0; }
   }
 </style>
 </head>
 <body>
+<header class="top"><div><h1>Lineups</h1><span>5 on the floor &middot; 4 quarters &middot; 2 quarters minimum</span>
+  <span class="theme" role="group" aria-label="Color theme"><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span></div></header>
 <main>
-  <header>
-    <h1>Lineups</h1>
-    <p class="rules">5 on the floor, 4 quarters, everyone plays at least 2.</p>
-  </header>
-
   <section>
-    <h2>Players</h2>
-    <div class="bar">
-      <span class="count" id="countText"></span>
+    <div class="sh">
+      <h2>Players</h2>
+      <span class="muted small" id="countText"></span>
       <button type="button" id="allBtn">All here</button>
+      <button type="button" id="copyLinkBtn">Copy link</button>
       <button type="button" id="resetNamesBtn">Reset names</button>
     </div>
     <div class="players" id="players"></div>
-    <p class="muted small" style="margin-top:8px">Check who's here. Click a name to change it (saved in this browser only).</p>
+    <p class="muted small" style="margin:10px 0 0">Uncheck anyone who isn't here. Click a name to rename. Copy link shares these names.</p>
     <div id="countNote"></div>
   </section>
 
   <section>
-    <h2>Rotation</h2>
+    <div class="sh"><h2>Rotation</h2></div>
     <div id="comboSummary"></div>
+    <label class="opts" id="showAllRow"><input type="checkbox" id="showAll"> Include rotations with more kids playing 3 straight</label>
     <div class="arrs" id="combos"></div>
-    <label class="small muted" id="showAllRow" style="display:inline-flex;gap:6px;align-items:center;margin-top:10px">
-      <input type="checkbox" id="showAll"> Show rotations with more kids going 3 straight
-    </label>
   </section>
 
   <section>
-    <h2>Slots</h2>
-    <div class="bar">
-      <span class="count small muted">Drag names into slots.</span>
+    <div class="sh">
+      <h2>Slots</h2>
       <button type="button" id="fillBtn">Fill in order</button>
       <button type="button" id="shuffleBtn">Shuffle</button>
       <button type="button" id="clearAssignBtn">Clear</button>
@@ -147,9 +185,8 @@
   </section>
 
   <section id="lineupSection">
-    <h2>Lineup</h2>
+    <div class="sh"><h2>Lineup</h2></div>
     <div id="lineup"></div>
-    <div class="no-print" style="margin-top:12px"><button type="button" onclick="window.print()">Print</button></div>
   </section>
 </main>
 
@@ -176,14 +213,26 @@
     showAll: false,
     assign: [],      // slot index -> player id (or null)
   };
-  const save = () => { store.set("lp2.names", state.names); store.set("lp2.here", [...state.here]); };
+  // Names from the URL (?a=Ava&b=Ben...) override saved ones
+  const params = new URLSearchParams(location.search);
+  DEFAULT_NAMES.forEach((L, i) => {
+    const v = params.get(L.toLowerCase()) ?? params.get(L);
+    if (v != null && v.trim()) state.names[i] = v.trim().slice(0, 24);
+  });
+
+  function syncUrl() {
+    const q = new URLSearchParams();
+    state.names.forEach((n, i) => { if (n && n !== DEFAULT_NAMES[i]) q.set(DEFAULT_NAMES[i].toLowerCase(), n); });
+    const qs = q.toString();
+    try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {}
+  }
+  const save = () => { store.set("lp2.names", state.names); store.set("lp2.here", [...state.here]); syncUrl(); };
 
   const nameOf = (id) => state.names[id] || DEFAULT_NAMES[id];
   const hereList = () => IDS.filter((i) => state.here.has(i));
   const N = () => state.here.size;
   const validN = () => N() >= MIN_N && N() <= MAX_N;
   const cells = (m) => [0, 1, 2, 3].map((q) => `<span class="q ${(m >> q) & 1 ? "on" : ""}"></span>`);
-  const star = (m) => (E.threeInRow(m) ? "*" : "");
 
   const cache = {};
   const getCombos = (n) => (cache[n] ||= E.combinations(n));
@@ -194,10 +243,26 @@
   }
   const selectedCombo = () => visibleCombos()[state.comboIdx] || null;
 
+  // ---------- Theme ----------
+  const mq = window.matchMedia("(prefers-color-scheme: dark)");
+  const currentTheme = () => document.documentElement.dataset.theme || (mq.matches ? "dark" : "light");
+  function renderTheme() {
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === currentTheme())));
+  }
+  document.querySelector(".theme").addEventListener("click", (e) => {
+    const t = e.target.dataset.themeSet;
+    if (!t) return;
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("lp2.theme", t); } catch (err) {}
+    renderTheme();
+  });
+  mq.addEventListener?.("change", renderTheme);
+  renderTheme();
+
   // ---------- Players ----------
   function renderPlayers() {
     $("players").innerHTML = IDS.map((id) => `
-      <div class="player ${state.here.has(id) ? "" : "out"}">
+      <div class="player ${state.here.has(id) ? "here" : ""}">
         <input type="checkbox" data-here="${id}" ${state.here.has(id) ? "checked" : ""} aria-label="${esc(nameOf(id))} is here">
         <input type="text" data-name="${id}" value="${esc(nameOf(id))}" maxlength="24" aria-label="Name for player ${DEFAULT_NAMES[id]}" autocomplete="off">
       </div>`).join("");
@@ -205,8 +270,8 @@
 
   function renderCount() {
     const n = N();
-    $("countText").textContent = `${n} here`;
-    $("countNote").innerHTML = n < MIN_N ? `<p class="warn">Need at least ${MIN_N} to play.</p>` : "";
+    $("countText").innerHTML = `<span class="num">${n}</span> here`;
+    $("countNote").innerHTML = n < MIN_N ? `<p class="warn" style="margin:8px 0 0">Need at least ${MIN_N} to play.</p>` : "";
   }
 
   $("players").addEventListener("change", (e) => {
@@ -214,7 +279,7 @@
     if (h === undefined) return;
     const id = +h;
     e.target.checked ? state.here.add(id) : state.here.delete(id);
-    e.target.closest(".player").classList.toggle("out", !e.target.checked);
+    e.target.closest(".player").classList.toggle("here", e.target.checked);
     save(); onPresenceChange();
   });
   $("players").addEventListener("input", (e) => {
@@ -231,6 +296,13 @@
     if (e.key === "Enter" && e.target.dataset.name !== undefined) e.target.blur();
   });
   $("allBtn").onclick = () => { IDS.forEach((i) => state.here.add(i)); save(); renderPlayers(); onPresenceChange(); };
+  $("copyLinkBtn").onclick = async (e) => {
+    syncUrl();
+    const btn = e.currentTarget;
+    try { await navigator.clipboard.writeText(location.href); btn.textContent = "Copied"; }
+    catch (err) { window.prompt("Copy this link:", location.href); return; }
+    setTimeout(() => (btn.textContent = "Copy link"), 1500);
+  };
   $("resetNamesBtn").onclick = () => { state.names = DEFAULT_NAMES.slice(); save(); renderPlayers(); renderAssign(); renderLineup(); };
 
   function onPresenceChange() {
@@ -242,8 +314,8 @@
   // ---------- Rotations ----------
   function why(n) {
     if (n === 5) return "Everyone plays all 4.";
-    if (n === 6) return "Only 1 sits each quarter, so 2 kids play all 4, and whoever sits Q1 or Q4 plays 3 straight. No way around it.";
-    if (n === 7) return "2 sit each quarter. Sitting Q2 or Q3 is the only way to break up 3 quarters, and there are 4 of those spots for 6 kids, so 2 kids go 3 straight.";
+    if (n === 6) return "Only 1 sits each quarter, so 2 kids play all 4 and whoever sits Q1 or Q4 plays 3 straight.";
+    if (n === 7) return "Only a Q2 or Q3 rest breaks up 3 quarters, and there are 4 of those spots for 6 kids.";
     return "";
   }
 
@@ -262,19 +334,18 @@
     const split = Object.keys(counts).sort((a, b) => b - a).map((q) => `${counts[q]} play ${q}`).join(", ");
     const best = r.combos.filter((c) => c.threeInRow === r.minThree).length;
     $("showAllRow").hidden = best === r.combos.length;
-    const straight = r.minThree === 0 ? "Nobody has to play 3 straight." : `${r.minThree} kid${r.minThree === 1 ? "" : "s"} will play 3 or more straight. ${why(n)}`;
-    sum.innerHTML = `<p>${n} players: ${split} quarters. ${straight}</p>
-      <p class="muted small">${best === 1 ? "1 rotation works" : `${best} rotations work`}${best < r.combos.length ? ` (${r.combos.length} if you allow more 3-straight)` : ""}. Pick one.</p>`;
+    const straight = r.minThree === 0 ? "Nobody has to play 3 straight." : `${r.minThree} will play 3+ straight. <span class="muted">${why(n)}</span>`;
+    sum.innerHTML = `<p><b>${n} players:</b> ${split}. ${straight}</p>`;
 
     const list = visibleCombos();
     if (state.comboIdx >= list.length) state.comboIdx = 0;
     box.innerHTML = list.map((c, i) => `
       <label class="arr ${i === state.comboIdx ? "sel" : ""}">
-        <span class="t"><input type="radio" name="rot" value="${i}" ${i === state.comboIdx ? "checked" : ""}>
-          Rotation ${i + 1}${c.threeInRow !== r.minThree ? ` <span class="muted">(${c.threeInRow} go 3 straight)</span>` : ""}</span>
+        <input type="radio" name="rot" value="${i}" ${i === state.comboIdx ? "checked" : ""}>
+        <span class="t">Rotation ${i + 1}${c.threeInRow !== r.minThree ? ` <small>${c.threeInRow} go 3 straight</small>` : ""}</span>
         <table class="mini">
           <tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th></th></tr>
-          ${c.slots.map((m, s) => `<tr><td>${s + 1}</td>${cells(m).map((x) => `<td>${x}</td>`).join("")}<td>${star(m)}</td></tr>`).join("")}
+          ${c.slots.map((m, s) => `<tr><td>${s + 1}</td>${cells(m).map((x) => `<td>${x}</td>`).join("")}<td class="st">${E.threeInRow(m) ? "*" : ""}</td></tr>`).join("")}
         </table>
       </label>`).join("");
   }
@@ -282,7 +353,9 @@
   $("combos").addEventListener("change", (e) => {
     if (e.target.name !== "rot") return;
     state.comboIdx = +e.target.value;
+    const scroll = $("combos").scrollLeft;
     renderCombos(); renderAssign(); renderLineup();
+    $("combos").scrollLeft = scroll;
   });
   $("showAll").onchange = (e) => {
     const cur = selectedCombo();
@@ -312,23 +385,21 @@
     el.innerHTML = `
       <div class="dnd">
         <div>
-          <p class="colh">Not placed</p>
+          <p class="colh">Unassigned</p>
           <div class="pool" data-drop="pool">${pool.map((id) => chip(id, "pool")).join("")}</div>
         </div>
         <div>
-          <table class="slots">
-            <tr><th></th><th style="text-align:left">Slot</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th></th></tr>
-            ${combo.slots.map((m, i) => `
-              <tr>
-                <td class="n">${i + 1}</td>
-                <td class="d"><div class="drop" data-drop="${i}">${state.assign[i] != null ? chip(state.assign[i], i) : ""}</div></td>
-                ${cells(m).map((x) => `<td>${x}</td>`).join("")}
-                <td class="tot">${E.popcount(m)}${star(m)}</td>
-              </tr>`).join("")}
-          </table>
+          <div class="slothead"><span></span><span class="colh" style="margin:0">Slot</span><span class="qrow"><span>1</span><span>2</span><span>3</span><span>4</span></span><span></span></div>
+          ${combo.slots.map((m, i) => `
+            <div class="slot">
+              <span class="n">${i + 1}</span>
+              <div class="drop" data-drop="${i}">${state.assign[i] != null ? chip(state.assign[i], i) : ""}</div>
+              <span class="qrow">${cells(m).join("")}</span>
+              <span class="tot">${E.popcount(m)}${E.threeInRow(m) ? "<b>*</b>" : ""}</span>
+            </div>`).join("")}
         </div>
       </div>
-      <p class="muted small" style="margin-top:8px">Drop on a filled slot to swap. On a phone you can also tap a name, then tap where it goes. * plays 3 or more straight.</p>`;
+      <p class="muted small" style="margin:10px 0 0">Drag a player onto a slot; dropping on a taken slot swaps them. Or tap a player, then tap a slot. <span style="color:var(--orange)">*</span> plays 3+ straight.</p>`;
   }
 
   function move(id, from, to) {
@@ -418,23 +489,29 @@
     const combo = selectedCombo();
     const el = $("lineup");
     if (!combo) { el.innerHTML = '<p class="muted">Nothing yet.</p>'; return; }
-    const label = (i) => (state.assign[i] != null ? esc(nameOf(state.assign[i])) : `<span class="muted">slot ${i + 1}</span>`);
+    const label = (i) => (state.assign[i] != null ? esc(nameOf(state.assign[i])) : `<span class="muted">Slot ${i + 1}</span>`);
     const missing = combo.slots.filter((_, i) => state.assign[i] == null).length;
 
-    const on = [0, 1, 2, 3].map((q) => combo.slots.map((m, i) => ((m >> q) & 1 ? i : -1)).filter((i) => i >= 0));
-    const off = [0, 1, 2, 3].map((q) => combo.slots.map((m, i) => ((m >> q) & 1 ? -1 : i)).filter((i) => i >= 0));
-    const rows = [0, 1, 2, 3, 4].map((r) => `<tr>${on.map((list) => `<td>${label(list[r])}</td>`).join("")}</tr>`).join("");
-    const sit = off.some((l) => l.length) ? `<tr class="sit">${off.map((l) => `<td>${l.length ? "Sit: " + l.map(label).join(", ") : ""}</td>`).join("")}</tr>` : "";
+    const quarters = [0, 1, 2, 3].map((q) => {
+      const on = [], off = [];
+      combo.slots.forEach((m, i) => ((m >> q) & 1 ? on : off).push(label(i)));
+      return `<div class="quarter">
+        <h3>Q${q + 1}</h3>
+        <ol>${on.map((n) => `<li>${n}</li>`).join("")}</ol>
+        ${off.length ? `<div class="sit">Sit: ${off.join(", ")}</div>` : ""}
+      </div>`;
+    }).join("");
 
     const mins = `<table class="mins">
-      <tr><th>Player</th><th class="c">Q1</th><th class="c">Q2</th><th class="c">Q3</th><th class="c">Q4</th><th class="c">Qtrs</th></tr>
-      ${combo.slots.map((m, i) => `<tr><td>${label(i)}</td>${[0, 1, 2, 3].map((q) => `<td class="c">${(m >> q) & 1 ? "X" : ""}</td>`).join("")}<td class="c">${E.popcount(m)}${star(m)}</td></tr>`).join("")}
+      <tr><th>Player</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Qtrs</th></tr>
+      ${combo.slots.map((m, i) => `<tr><td>${label(i)}</td><td colspan="4"><span class="qrow" style="gap:0;display:flex;justify-content:space-around">${cells(m).join("")}</span></td><td>${E.popcount(m)}${E.threeInRow(m) ? '<span class="star">*</span>' : ""}</td></tr>`).join("")}
     </table>`;
 
     el.innerHTML = (missing ? `<p class="warn">${missing} slot${missing === 1 ? "" : "s"} empty.</p>` : "") +
-      `<table class="lineup"><tr><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>${rows}${sit}</table>` + mins;
+      `<div class="quarters">${quarters}</div>` + mins;
   }
 
+  save();
   fill(false);
   renderPlayers(); renderCount(); renderCombos(); renderAssign(); renderLineup();
 })();
