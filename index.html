@@ -61,7 +61,7 @@
   .num { font: 700 18px "Barlow Condensed", sans-serif; }
 
   /* Players */
-  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
   .player {
     display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-radius: 4px;
     border: 1px solid var(--line); background: var(--paper);
@@ -75,6 +75,18 @@
   .player input[type=text]:hover { border-bottom-color: var(--line); }
   .player input[type=text]:focus { border-bottom-color: var(--orange); outline: none; }
   .player:not(.here) input[type=text] { color: var(--muted); }
+  .tag {
+    flex: none; width: 28px; height: 28px; padding: 0; border-radius: 4px; font: 700 14px "Barlow Condensed", sans-serif;
+    color: var(--muted); background: transparent; border: 1px dashed var(--line);
+  }
+  .tag.on { color: var(--navy-ink); background: var(--navy); border: 1px solid var(--navy); }
+  .tag.pin { width: 32px; }
+  .tag.pin.on { color: #fff; background: var(--orange); border-color: var(--orange); }
+  .tg.pin { color: var(--orange); background: var(--panel); border-color: var(--orange); opacity: 1; }
+  .rules { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .rules select { font: 600 15px "Barlow", sans-serif; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+  .rules .key { margin-left: auto; }
+  .tg { display: inline-block; font: 700 11px/1 "Barlow Condensed", sans-serif; padding: 2px 3px; border-radius: 2px; border: 1px solid currentColor; opacity: .8; margin-left: 4px; vertical-align: 2px; }
 
   /* Quarter cells */
   .q { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: var(--cell-off); vertical-align: middle; }
@@ -121,6 +133,12 @@
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .chip.sel { background: var(--orange); color: #fff; }
+  button.primary { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 600; }
+  button.primary:hover { border-color: var(--ink); }
+  .status { margin: -2px 0 12px; font-size: 15px; }
+  .status .ok { color: var(--muted); }
+  .status ul { margin: 4px 0 0; padding-left: 18px; color: var(--orange); }
+  .status button { margin-left: 6px; padding: 2px 8px; font-size: 13px; }
   .chip.dragging { opacity: .25; }
   .ghost { position: fixed; z-index: 10; pointer-events: none; cursor: grabbing; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
 
@@ -132,6 +150,8 @@
   .quarter ol { list-style: none; margin: 0; padding: 0; }
   .quarter li { padding: 3px 0; font-weight: 500; border-bottom: 1px dotted var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .quarter .sit { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .quarter .mix { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .quarter .mix.bad { color: var(--orange); font-weight: 600; }
   @media (max-width: 560px) {
     .quarters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .quarter:nth-child(3) { border-left: 0; }
@@ -163,8 +183,16 @@
       <button type="button" id="resetNamesBtn">Reset names</button>
     </div>
     <div class="players" id="players"></div>
-    <p class="muted small" style="margin:10px 0 0">Uncheck anyone who isn't here. Click a name to rename. Copy link shares these names.</p>
+    <p class="muted small" style="margin:10px 0 0">Uncheck anyone who isn't here. Click a name to rename. Copy link shares names and tags.</p>
     <div id="countNote"></div>
+    <div class="rules small">
+      <span>Every quarter needs at least</span>
+      <select id="ruleH" aria-label="Minimum handlers per quarter"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+      <span>handler and</span>
+      <select id="ruleB" aria-label="Minimum bigs per quarter"><option>0</option><option>1</option><option>2</option><option>3</option></select>
+      <span>big.</span>
+      <span class="key muted"><b>H</b> ball handler &middot; <b>B</b> big &middot; <b>Q4</b> must play the 4th</span>
+    </div>
   </section>
 
   <section>
@@ -177,10 +205,12 @@
   <section>
     <div class="sh">
       <h2>Slots</h2>
+      <button type="button" id="balanceBtn" class="primary">Balance</button>
       <button type="button" id="fillBtn">Fill in order</button>
       <button type="button" id="shuffleBtn">Shuffle</button>
       <button type="button" id="clearAssignBtn">Clear</button>
     </div>
+    <div class="status" id="status"></div>
     <div id="assign"></div>
   </section>
 
@@ -212,23 +242,46 @@
     comboIdx: 0,
     showAll: false,
     assign: [],      // slot index -> player id (or null)
+    tags: (() => { const t = store.get("lp2.tags", null); return IDS.map((i) => ({ h: !!t?.[i]?.h, b: !!t?.[i]?.b, p: !!t?.[i]?.p })); })(),
+    rules: (() => { const r = store.get("lp2.rules", null); return { h: r?.h ?? 1, b: r?.b ?? 1 }; })(),
+    note: "",        // message from the last Balance
+    alt: null,       // alternative pick offered by Balance
   };
   // Names from the URL (?a=Ava&b=Ben...) override saved ones
   const params = new URLSearchParams(location.search);
   DEFAULT_NAMES.forEach((L, i) => {
     const v = params.get(L.toLowerCase()) ?? params.get(L);
     if (v != null && v.trim()) state.names[i] = v.trim().slice(0, 24);
+    const t = params.get("t" + L.toLowerCase());
+    if (t != null) state.tags[i] = { h: t.includes("h"), b: t.includes("b"), p: t.includes("4") };
   });
+  for (const k of ["h", "b"]) {
+    const v = params.get("r" + k);
+    if (v != null && /^[0-3]$/.test(v)) state.rules[k] = +v;
+  }
 
   function syncUrl() {
     const q = new URLSearchParams();
     state.names.forEach((n, i) => { if (n && n !== DEFAULT_NAMES[i]) q.set(DEFAULT_NAMES[i].toLowerCase(), n); });
+    state.tags.forEach((t, i) => { const v = (t.h ? "h" : "") + (t.b ? "b" : "") + (t.p ? "4" : ""); if (v) q.set("t" + DEFAULT_NAMES[i].toLowerCase(), v); });
+    for (const k of ["h", "b"]) if (state.rules[k] !== 1) q.set("r" + k, state.rules[k]);
     const qs = q.toString();
     try { history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {}
   }
-  const save = () => { store.set("lp2.names", state.names); store.set("lp2.here", [...state.here]); syncUrl(); };
+  const save = () => {
+    store.set("lp2.names", state.names); store.set("lp2.here", [...state.here]);
+    store.set("lp2.tags", state.tags); store.set("lp2.rules", state.rules);
+    syncUrl();
+  };
 
   const nameOf = (id) => state.names[id] || DEFAULT_NAMES[id];
+  const tagMarks = (id, withPin) => (state.tags[id].h ? '<span class="tg">H</span>' : "") + (state.tags[id].b ? '<span class="tg">B</span>' : "") +
+    (withPin && state.tags[id].p ? '<span class="tg pin">Q4</span>' : "");
+  const pinnedHere = () => hereList().filter((id) => state.tags[id].p);
+  const MAX_PINS = 5;
+  // A rule only applies once at least one player on the roster has that tag
+  const ruleOn = (k) => state.rules[k] > 0 && state.tags.some((t) => t[k]);
+  const TAG_WORD = { h: ["handler", "handlers"], b: ["big", "bigs"] };
   const hereList = () => IDS.filter((i) => state.here.has(i));
   const N = () => state.here.size;
   const validN = () => N() >= MIN_N && N() <= MAX_N;
@@ -265,13 +318,20 @@
       <div class="player ${state.here.has(id) ? "here" : ""}">
         <input type="checkbox" data-here="${id}" ${state.here.has(id) ? "checked" : ""} aria-label="${esc(nameOf(id))} is here">
         <input type="text" data-name="${id}" value="${esc(nameOf(id))}" maxlength="24" aria-label="Name for player ${DEFAULT_NAMES[id]}" autocomplete="off">
+        <button type="button" class="tag ${state.tags[id].h ? "on" : ""}" data-tag="h" data-id="${id}" aria-pressed="${state.tags[id].h}" title="Ball handler">H</button>
+        <button type="button" class="tag ${state.tags[id].b ? "on" : ""}" data-tag="b" data-id="${id}" aria-pressed="${state.tags[id].b}" title="Big">B</button>
+        <button type="button" class="tag pin ${state.tags[id].p ? "on" : ""}" data-tag="p" data-id="${id}" aria-pressed="${state.tags[id].p}" title="Must play the 4th quarter">Q4</button>
       </div>`).join("");
+    $("ruleH").value = state.rules.h;
+    $("ruleB").value = state.rules.b;
   }
 
   function renderCount() {
     const n = N();
     $("countText").innerHTML = `<span class="num">${n}</span> here`;
-    $("countNote").innerHTML = n < MIN_N ? `<p class="warn" style="margin:8px 0 0">Need at least ${MIN_N} to play.</p>` : "";
+    const pins = pinnedHere().length;
+    $("countNote").innerHTML = n < MIN_N ? `<p class="warn" style="margin:8px 0 0">Need at least ${MIN_N} to play.</p>`
+      : pins > MAX_PINS ? `<p class="warn" style="margin:8px 0 0">${pins} kids are pinned to Q4 but only ${MAX_PINS} can play it. Unpin ${pins - MAX_PINS}.</p>` : "";
   }
 
   $("players").addEventListener("change", (e) => {
@@ -295,6 +355,29 @@
   $("players").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && e.target.dataset.name !== undefined) e.target.blur();
   });
+  $("players").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tag]");
+    if (!b) return;
+    const id = +b.dataset.id, t = state.tags[id], k = b.dataset.tag;
+    if (k === "p" && !t.p && state.here.has(id) && pinnedHere().length >= MAX_PINS) {
+      $("countNote").innerHTML = `<p class="warn" style="margin:8px 0 0">Only ${MAX_PINS} can play Q4. Unpin someone first.</p>`;
+      return;
+    }
+    t[k] = !t[k];
+    b.classList.toggle("on", t[k]);
+    b.setAttribute("aria-pressed", String(t[k]));
+    state.note = ""; state.alt = null;
+    save();
+    if (k === "p") { renderCount(); if (state.here.has(id)) balance(false); renderCombos(); }
+    renderAssign(); renderLineup();
+  });
+  for (const k of ["h", "b"]) {
+    $("rule" + k.toUpperCase()).onchange = (e) => {
+      state.rules[k] = +e.target.value;
+      state.note = ""; state.alt = null;
+      save(); renderAssign(); renderLineup();
+    };
+  }
   $("allBtn").onclick = () => { IDS.forEach((i) => state.here.add(i)); save(); renderPlayers(); onPresenceChange(); };
   $("copyLinkBtn").onclick = async (e) => {
     syncUrl();
@@ -307,7 +390,7 @@
 
   function onPresenceChange() {
     state.comboIdx = 0;
-    fill(false);
+    balance(false);
     renderCount(); renderCombos(); renderAssign(); renderLineup();
   }
 
@@ -353,6 +436,7 @@
   $("combos").addEventListener("change", (e) => {
     if (e.target.name !== "rot") return;
     state.comboIdx = +e.target.value;
+    state.note = ""; state.alt = null;
     const scroll = $("combos").scrollLeft;
     renderCombos(); renderAssign(); renderLineup();
     $("combos").scrollLeft = scroll;
@@ -364,21 +448,160 @@
     renderCombos(); renderAssign(); renderLineup();
   };
 
+  // ---------- Tag checks ----------
+  // Per-quarter tag counts for the current assignment (only counts filled slots)
+  function quarterMix(combo) {
+    return [0, 1, 2, 3].map((q) => {
+      const m = { h: 0, b: 0, filled: true };
+      combo.slots.forEach((pat, i) => {
+        if (!((pat >> q) & 1)) return;
+        const id = state.assign[i];
+        if (id == null) { m.filled = false; return; }
+        if (state.tags[id].h) m.h++;
+        if (state.tags[id].b) m.b++;
+      });
+      return m;
+    });
+  }
+  function shortfalls(m) {
+    const out = [];
+    for (const k of ["h", "b"]) {
+      if (!ruleOn(k) || m[k] >= state.rules[k]) continue;
+      out.push(m[k] === 0 ? `no ${TAG_WORD[k][0]}` : `${m[k]} ${TAG_WORD[k][m[k] === 1 ? 0 : 1]} (need ${state.rules[k]})`);
+    }
+    return out;
+  }
+
+  // ---------- Balance ----------
+  // Search every rotation and every way to place tag types (none / H / B / HB) into slots.
+  // Kids with the same tags are interchangeable, which keeps the search small.
+  // Ranking: rule shortfalls, then kids playing 3 straight, then how evenly tags spread, then back-to-back sits.
+  const profOf = (id, pins) => (state.tags[id].h ? 1 : 0) | (state.tags[id].b ? 2 : 0) | (pins && state.tags[id].p ? 4 : 0);
+  function solve(onlyMinThree, pins = true) {
+    const r = getCombos(N());
+    const ids = hereList();
+    const prof = (id) => profOf(id, pins);
+    const left = new Array(8).fill(0);
+    ids.forEach((id) => left[prof(id)]++);
+    const on = { h: ruleOn("h"), b: ruleOn("b") };
+    let bestKey = null, ties = [];
+    const better = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; return 0; };
+
+    r.combos.forEach((combo) => {
+      if (onlyMinThree && combo.threeInRow !== r.minThree) return;
+      const slots = combo.slots, n = slots.length, pa = new Array(n);
+      (function rec(s) {
+        if (s === n) {
+          let short = 0, spread = 0;
+          for (const [k, bit] of [["h", 1], ["b", 2]]) {
+            if (!on[k]) continue;
+            let mn = 9, mx = 0;
+            for (let q = 0; q < 4; q++) {
+              let c = 0;
+              for (let i = 0; i < n; i++) if ((slots[i] >> q) & 1 && pa[i] & bit) c++;
+              short += Math.max(0, state.rules[k] - c);
+              mn = Math.min(mn, c); mx = Math.max(mx, c);
+            }
+            spread += mx - mn;
+          }
+          const key = [short, combo.threeInRow, spread, combo.benchedInRow];
+          const cmp = bestKey ? better(key, bestKey) : -1;
+          if (cmp < 0) { bestKey = key; ties = [{ combo, pa: pa.slice() }]; }
+          else if (cmp === 0) ties.push({ combo, pa: pa.slice() });
+          return;
+        }
+        for (let p = 0; p < 8; p++) {
+          if (!left[p]) continue;
+          if (p & 4 && !((slots[s] >> 3) & 1)) continue;              // pinned kids only go in slots that play Q4
+          if (s > 0 && slots[s] === slots[s - 1] && p < pa[s - 1]) continue; // identical slots: skip mirror orderings
+          left[p]--; pa[s] = p; rec(s + 1); left[p]++;
+        }
+      })(0);
+    });
+    return bestKey ? { key: bestKey, ties } : null;
+  }
+
+  function apply(pick, randomize, pins = true) {
+    const ids = hereList();
+    const groups = [[], [], [], [], [], [], [], []];
+    ids.forEach((id) => groups[profOf(id, pins)].push(id));
+    if (randomize) groups.forEach(shuffleInPlace);
+    groups.forEach((g) => g.reverse());
+    state.assign = pick.pa.map((p) => groups[p].pop());
+    const r = getCombos(N());
+    if (pick.combo.threeInRow !== r.minThree) { state.showAll = true; $("showAll").checked = true; }
+    state.comboIdx = Math.max(0, visibleCombos().indexOf(pick.combo));
+  }
+
+  function balance(randomize) {
+    state.note = ""; state.alt = null;
+    if (!validN()) { state.assign = []; return; }
+    const r = getCombos(N());
+    let pins = pinnedHere().length <= MAX_PINS;
+    let best = pins ? solve(false, true) : null;
+    if (!best) { pins = false; best = solve(false, false); }
+    const choose = (res) => res.ties[randomize ? Math.floor(Math.random() * res.ties.length) : 0];
+    apply(choose(best), randomize, pins);
+    const [short, three] = best.key;
+    if (!pins) { state.note = "Too many kids pinned to Q4, so pins were ignored."; return; }
+    if (!ruleOn("h") && !ruleOn("b")) return;
+    if (short > 0) {
+      state.note = "Can't cover every quarter with who's here. Closest arrangement shown.";
+    } else if (three > r.minThree) {
+      const alt = solve(true, true);
+      state.note = `Covering every quarter takes ${three} kids playing 3 straight instead of ${r.minThree}.`;
+      state.alt = { res: alt, label: `Keep it at ${r.minThree}` };
+    } else {
+      state.note = "Balanced. Every quarter is covered.";
+    }
+  }
+  function shuffleInPlace(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  $("balanceBtn").onclick = () => { balance(true); renderCombos(); renderAssign(); renderLineup(); };
+
+  function renderStatus() {
+    const el = $("status");
+    const combo = selectedCombo();
+    if (!combo) { el.innerHTML = ""; return; }
+    const mix = quarterMix(combo);
+    const issues = mix.map((m, q) => (m.filled ? shortfalls(m).map((t) => `Q${q + 1}: ${t}`) : [])).flat();
+    pinnedHere().forEach((id) => {
+      const i = state.assign.indexOf(id);
+      if (i >= 0 && !((combo.slots[i] >> 3) & 1)) issues.push(`${esc(nameOf(id))} is pinned to Q4 but sits it`);
+    });
+    let html = "";
+    if (state.note) html += `<span>${esc(state.note)}</span>`;
+    if (state.alt) html += `<button type="button" id="altBtn">${esc(state.alt.label)}</button>`;
+    if (issues.length) html += `<ul>${issues.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+    else if (!state.note && (ruleOn("h") || ruleOn("b")) && mix.every((m) => m.filled)) html += `<span class="ok">Every quarter is covered.</span>`;
+    el.innerHTML = html;
+    const alt = $("altBtn");
+    if (alt) alt.onclick = () => {
+      const res = state.alt.res;
+      apply(res.ties[Math.floor(Math.random() * res.ties.length)], true);
+      state.alt = null;
+      state.note = res.key[0] ? "Fewest kids playing 3 straight, with some quarters short." : "Balanced. Every quarter is covered.";
+      renderCombos(); renderAssign(); renderLineup();
+    };
+  }
+
   // ---------- Slots (drag and drop) ----------
   function fill(shuffle) {
     const ids = hereList();
     if (shuffle) for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
     state.assign = validN() ? ids : [];
   }
-  $("fillBtn").onclick = () => { fill(false); renderAssign(); renderLineup(); };
-  $("shuffleBtn").onclick = () => { fill(true); renderAssign(); renderLineup(); };
-  $("clearAssignBtn").onclick = () => { state.assign = []; renderAssign(); renderLineup(); };
+  const clearNote = () => { state.note = ""; state.alt = null; };
+  $("fillBtn").onclick = () => { clearNote(); fill(false); renderAssign(); renderLineup(); };
+  $("shuffleBtn").onclick = () => { clearNote(); fill(true); renderAssign(); renderLineup(); };
+  $("clearAssignBtn").onclick = () => { clearNote(); state.assign = []; renderAssign(); renderLineup(); };
 
-  const chip = (id, from) => `<div class="chip" data-id="${id}" data-from="${from}">${esc(nameOf(id))}</div>`;
+  const chip = (id, from) => `<div class="chip" data-id="${id}" data-from="${from}">${esc(nameOf(id))}${tagMarks(id, true)}</div>`;
 
   function renderAssign() {
     const combo = selectedCombo();
     const el = $("assign");
+    renderStatus();
     if (!combo) { el.innerHTML = '<p class="muted">Pick a rotation first.</p>'; return; }
     const placed = new Set(state.assign.filter((v) => v != null));
     const pool = hereList().filter((id) => !placed.has(id));
@@ -412,6 +635,7 @@
       if (from !== "pool") state.assign[+from] = occupant;
       state.assign[t] = id;
     }
+    clearNote();
     renderAssign(); renderLineup();
   }
 
@@ -490,15 +714,21 @@
     const el = $("lineup");
     if (!combo) { el.innerHTML = '<p class="muted">Nothing yet.</p>'; return; }
     const label = (i) => (state.assign[i] != null ? esc(nameOf(state.assign[i])) : `<span class="muted">Slot ${i + 1}</span>`);
+    const labelT = (i) => label(i) + (state.assign[i] != null ? tagMarks(state.assign[i]) : "");
+    const mix = quarterMix(combo);
+    const anyRule = ruleOn("h") || ruleOn("b");
     const missing = combo.slots.filter((_, i) => state.assign[i] == null).length;
 
     const quarters = [0, 1, 2, 3].map((q) => {
       const on = [], off = [];
-      combo.slots.forEach((m, i) => ((m >> q) & 1 ? on : off).push(label(i)));
+      combo.slots.forEach((m, i) => ((m >> q) & 1 ? on : off).push(i));
+      const sf = mix[q].filled ? shortfalls(mix[q]) : [];
+      const mixText = sf.length ? sf.join(", ") : `${mix[q].h} H &middot; ${mix[q].b} B`;
       return `<div class="quarter">
         <h3>Q${q + 1}</h3>
-        <ol>${on.map((n) => `<li>${n}</li>`).join("")}</ol>
-        ${off.length ? `<div class="sit">Sit: ${off.join(", ")}</div>` : ""}
+        <ol>${on.map((i) => `<li>${labelT(i)}</li>`).join("")}</ol>
+        ${anyRule ? `<div class="mix ${sf.length ? "bad" : ""}">${mixText}</div>` : ""}
+        ${off.length ? `<div class="sit">Sit: ${off.map(label).join(", ")}</div>` : ""}
       </div>`;
     }).join("");
 
@@ -512,7 +742,7 @@
   }
 
   save();
-  fill(false);
+  balance(false);
   renderPlayers(); renderCount(); renderCombos(); renderAssign(); renderLineup();
 })();
 </script>

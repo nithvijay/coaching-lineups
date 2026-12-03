@@ -8,7 +8,9 @@ Interactive page for planning youth basketball lineups: 5 on the court, 4 quarte
 
 Renamed player names are stored only in your browser (localStorage), never in this repo. "Reset names" restores A–H.
 
-Share names with a link: `?a=Ava&b=Ben&c=Cal` (one key per player letter; "Copy link" builds it for you).
+Tag players as **H** (ball handler) or **B** (big), set how many of each must be on the floor every quarter, and pin up to 5 kids to play **Q4**. **Balance** searches every rotation and placement to meet the pins and rules first, then keeps 3-quarters-straight to a minimum and spreads tags evenly.
+
+Share with a link: `?a=Ava&b=Ben&ta=h4&tb=b` (names per player letter, `t<letter>` tags: `h` handler, `b` big, `4` pinned to Q4; "Copy link" builds it for you).
 
 Live: https://nithvijay.github.io/coaching-lineups/
 
