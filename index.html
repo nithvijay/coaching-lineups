@@ -8,19 +8,19 @@
   :root {
     --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5f6b7a; --border: #d9dee5;
     --accent: #e8590c; --accent-soft: #fff1e8; --on: #2f9e44; --on-soft: #e6f6ea; --off: #c3cad3;
-    --warn: #b54708; --warn-soft: #fff4e0; --radius: 12px;
+    --warn: #b54708; --warn-soft: #fff4e0; --chip: #e7eefc; --chip-border: #8fa9e0; --radius: 12px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #101317; --card: #181c22; --text: #e8ebef; --muted: #98a2b0; --border: #2c333d;
       --accent: #ff8a3d; --accent-soft: #2e1f14; --on: #51cf66; --on-soft: #16291b; --off: #3a424d;
-      --warn: #ffb35c; --warn-soft: #2d2213;
+      --warn: #ffb35c; --warn-soft: #2d2213; --chip: #1d2a44; --chip-border: #4a6aa8;
     }
   }
   :root[data-theme="dark"] {
     --bg: #101317; --card: #181c22; --text: #e8ebef; --muted: #98a2b0; --border: #2c333d;
     --accent: #ff8a3d; --accent-soft: #2e1f14; --on: #51cf66; --on-soft: #16291b; --off: #3a424d;
-    --warn: #ffb35c; --warn-soft: #2d2213;
+    --warn: #ffb35c; --warn-soft: #2d2213; --chip: #1d2a44; --chip-border: #4a6aa8;
   }
   * { box-sizing: border-box; }
   body {
@@ -34,36 +34,42 @@
   h2 { font-size: 1.1rem; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
   h2 .step { background: var(--accent); color: #fff; border-radius: 999px; width: 24px; height: 24px; display: inline-grid; place-items: center; font-size: .8rem; flex: none; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  input[type=text], select {
-    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; min-width: 0;
-  }
-  input[type=text] { flex: 1 1 180px; }
   button {
     font: inherit; border: 1px solid var(--border); background: var(--bg); color: var(--text);
     border-radius: 8px; padding: 8px 12px; cursor: pointer;
   }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button:disabled { opacity: .5; cursor: default; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--bg); user-select: none; cursor: pointer;
-  }
-  .chip.on { background: var(--on-soft); border-color: var(--on); }
-  .chip input { margin: 0; accent-color: var(--on); }
-  .chip .x { border: 0; background: none; padding: 0 2px; color: var(--muted); font-size: 1rem; line-height: 1; }
   .muted { color: var(--muted); }
   .small { font-size: .85rem; }
   .note { padding: 10px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); margin-top: 12px; }
+
+  /* Players */
+  .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 12px 0; }
+  .player {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .player.here { border-color: var(--on); background: var(--on-soft); }
+  .player input[type=text] {
+    flex: 1; min-width: 0; font: inherit; color: var(--text); background: transparent;
+    border: 1px solid transparent; border-radius: 6px; padding: 4px 6px;
+  }
+  .player input[type=text]:focus { border-color: var(--border); background: var(--card); outline: none; }
+  .player:not(.here) input[type=text] { color: var(--muted); text-decoration: line-through; }
+  .switch { position: relative; width: 44px; height: 26px; flex: none; }
+  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--off); transition: background .15s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch input:checked + span { background: var(--on); }
+  .switch input:checked + span::after { transform: translateX(18px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Combos */
   .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .pill { font-size: .8rem; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
   .pill.good { background: var(--on-soft); border-color: var(--on); }
   .pill.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
   .combos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-  .combo {
-    border: 2px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; background: var(--bg); text-align: left;
-  }
+  .combo { border: 2px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; background: var(--bg); text-align: left; }
   .combo.selected { border-color: var(--accent); background: var(--accent-soft); }
   .combo .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
   .grid { border-collapse: collapse; width: 100%; font-size: .85rem; }
@@ -73,12 +79,47 @@
   .dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--off); vertical-align: middle; }
   .dot.on { background: var(--on); }
   .flag { color: var(--warn); font-size: .75rem; }
-  .assign { width: 100%; border-collapse: collapse; }
-  .assign td, .assign th { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-  .assign th { color: var(--muted); font-size: .85rem; font-weight: 600; }
-  .assign select { width: 100%; }
-  .assign .q { text-align: center; width: 30px; }
-  .lineup { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  label.toggle { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; color: var(--muted); }
+
+  /* Drag & drop assignment */
+  .dnd { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 2.4fr); gap: 12px; align-items: start; }
+  .col-title { font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .pool {
+    min-height: 120px; border: 2px dashed var(--border); border-radius: 10px; padding: 6px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .pool:empty::before { content: "All placed ✓"; color: var(--muted); font-size: .85rem; padding: 6px; }
+  .slots { display: flex; flex-direction: column; gap: 6px; }
+  .slot {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center;
+    border: 1px solid var(--border); border-radius: 10px; padding: 6px 8px; background: var(--bg);
+  }
+  .slot .sl { font-weight: 700; font-size: .85rem; color: var(--muted); width: 18px; text-align: center; }
+  .slot .drop {
+    min-height: 38px; border: 2px dashed var(--border); border-radius: 8px; display: flex; align-items: center; padding: 2px;
+  }
+  .slot .drop:has(.pchip) { border-style: solid; border-color: transparent; padding: 0; }
+  .slot .drop:empty::before { content: "drop here"; color: var(--muted); font-size: .8rem; padding: 0 6px; }
+  .slot .pat { display: flex; gap: 3px; align-items: center; white-space: nowrap; }
+  .slot .pat .dot { width: 12px; height: 12px; }
+  .slot .qn { font-size: .8rem; color: var(--muted); margin-left: 4px; min-width: 1.4em; }
+  .qhead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 0 9px 2px; font-size: .7rem; color: var(--muted); }
+  .qhead .pat { display: flex; gap: 3px; }
+  .qhead .pat span { width: 12px; text-align: center; }
+  .over { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft) !important; }
+  .pchip {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-height: 38px; padding: 6px 10px;
+    border-radius: 8px; background: var(--chip); border: 1px solid var(--chip-border);
+    font-weight: 600; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pchip::before { content: "⠿"; color: var(--muted); font-weight: 400; }
+  .pchip.selected { outline: 2px solid var(--accent); }
+  .pchip.dragging { opacity: .35; }
+  .ghost { position: fixed; z-index: 100; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: grabbing; transform: rotate(-2deg); }
+
+  /* Lineup */
+  .lineup { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .quarter { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg); }
   .quarter h3 { margin: 0 0 8px; font-size: 1rem; display: flex; justify-content: space-between; }
   .quarter ol { margin: 0; padding-left: 20px; }
@@ -89,10 +130,9 @@
   .totals td, .totals th { padding: 4px; border-bottom: 1px solid var(--border); text-align: center; }
   .totals td:first-child, .totals th:first-child { text-align: left; }
   .scroll { overflow-x: auto; }
-  label.toggle { display: inline-flex; gap: 6px; align-items: center; font-size: .9rem; color: var(--muted); }
   @media print {
     body { background: #fff; color: #000; }
-    section:not(#lineupSection) , .no-print, header { display: none !important; }
+    section:not(#lineupSection), .no-print, header { display: none !important; }
     section { border: 0; padding: 0; }
   }
 </style>
@@ -105,50 +145,38 @@
   </header>
 
   <section>
-    <h2><span class="step">1</span>Roster</h2>
-    <form class="row" id="addForm">
-      <input type="text" id="nameInput" placeholder="Add a player name" autocomplete="off">
-      <button class="primary" type="submit">Add</button>
-    </form>
-    <p class="muted small" style="margin:8px 0 0">Saved on this device only. Tap a name to mark them present today.</p>
-    <div class="chips" id="roster"></div>
-  </section>
-
-  <section>
-    <h2><span class="step">2</span>Who showed up</h2>
+    <h2><span class="step">1</span>Players</h2>
     <div class="row">
       <span id="countText"></span>
-      <span class="muted small">or plan without names:</span>
-      <select id="manualN" aria-label="Number of players">
-        <option value="">—</option>
-        <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
-      </select>
-      <button type="button" id="allBtn" class="small">All present</button>
-      <button type="button" id="noneBtn" class="small">Clear</button>
+      <button type="button" id="allBtn" class="small">All here</button>
+      <button type="button" id="resetNamesBtn" class="small">Reset names</button>
     </div>
+    <div class="players" id="players"></div>
+    <p class="muted small" style="margin:0">Toggle who's here. Tap a name to rename it. Names are saved on this device only.</p>
     <div id="countNote"></div>
   </section>
 
   <section>
-    <h2><span class="step">3</span>Playing-time combinations</h2>
+    <h2><span class="step">2</span>Playing-time combinations</h2>
     <div id="comboSummary"></div>
-    <div class="row" style="margin-bottom:12px">
+    <div class="row" id="showAllRow" style="margin-bottom:12px">
       <label class="toggle"><input type="checkbox" id="showAll"> Also show combinations with more 3-in-a-row</label>
     </div>
     <div class="combos" id="combos"></div>
   </section>
 
   <section>
-    <h2><span class="step">4</span>Assign players to slots</h2>
-    <div class="row no-print" style="margin-bottom:8px">
+    <h2><span class="step">3</span>Assign players to slots</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button type="button" id="fillBtn">Fill in order</button>
       <button type="button" id="shuffleBtn">🔀 Shuffle</button>
       <button type="button" id="clearAssignBtn">Clear</button>
     </div>
-    <div class="scroll"><div id="assign"></div></div>
+    <div id="assign"></div>
   </section>
 
   <section id="lineupSection">
-    <h2><span class="step">5</span>Game lineup</h2>
+    <h2><span class="step">4</span>Game lineup</h2>
     <div id="lineup"></div>
     <div class="row no-print" style="margin-top:12px"><button type="button" onclick="window.print()">🖨️ Print</button></div>
   </section>
@@ -160,125 +188,123 @@
   const E = window.LineupEngine;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const SLOT = (i) => String.fromCharCode(65 + i);
+  const DEFAULT_NAMES = ["A", "B", "C", "D", "E", "F", "G", "H"];
+  const IDS = DEFAULT_NAMES.map((_, i) => i);
+  const MIN_N = 5, MAX_N = 8;
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
 
+  const savedNames = store.get("lp2.names", null);
   const state = {
-    roster: store.get("lp.roster", []),
-    present: new Set(store.get("lp.present", [])),
-    manualN: null,
+    names: Array.isArray(savedNames) && savedNames.length === 8 ? savedNames : DEFAULT_NAMES.slice(),
+    here: new Set(store.get("lp2.here", IDS).filter((i) => IDS.includes(i))),
     comboIdx: 0,
     showAll: false,
-    assign: [],        // slot index -> name
+    assign: [],      // slot index -> player id (or null)
   };
+  const save = () => { store.set("lp2.names", state.names); store.set("lp2.here", [...state.here]); };
+
+  const nameOf = (id) => state.names[id] || DEFAULT_NAMES[id];
+  const hereList = () => IDS.filter((i) => state.here.has(i));
+  const N = () => state.here.size;
+  const validN = () => N() >= MIN_N && N() <= MAX_N;
+
   const cache = {};
   const getCombos = (n) => (cache[n] ||= E.combinations(n));
-
-  function save() {
-    store.set("lp.roster", state.roster);
-    store.set("lp.present", [...state.present]);
-  }
-
-  const presentList = () => state.roster.filter((n) => state.present.has(n));
-  const currentN = () => (state.present.size ? state.present.size : state.manualN);
-
   function visibleCombos() {
-    const n = currentN();
-    if (!n) return [];
-    const r = getCombos(n);
+    if (!validN()) return [];
+    const r = getCombos(N());
     return state.showAll ? r.combos : r.combos.filter((c) => c.threeInRow === r.minThree);
   }
   const selectedCombo = () => visibleCombos()[state.comboIdx] || null;
 
-  // ---------- Roster ----------
-  function renderRoster() {
-    const el = $("roster");
-    if (!state.roster.length) { el.innerHTML = '<span class="muted small">No players yet.</span>'; return; }
-    el.innerHTML = state.roster.map((name, i) => `
-      <label class="chip ${state.present.has(name) ? "on" : ""}">
-        <input type="checkbox" data-i="${i}" ${state.present.has(name) ? "checked" : ""}>
-        ${esc(name)}
-        <button type="button" class="x" data-del="${i}" title="Remove ${esc(name)}" aria-label="Remove ${esc(name)}">×</button>
-      </label>`).join("");
+  // ---------- Players ----------
+  function renderPlayers() {
+    $("players").innerHTML = IDS.map((id) => `
+      <div class="player ${state.here.has(id) ? "here" : ""}">
+        <label class="switch" title="Here / not here">
+          <input type="checkbox" data-here="${id}" ${state.here.has(id) ? "checked" : ""} aria-label="${esc(nameOf(id))} is here">
+          <span></span>
+        </label>
+        <input type="text" data-name="${id}" value="${esc(nameOf(id))}" maxlength="24" aria-label="Name for player ${DEFAULT_NAMES[id]}" autocomplete="off">
+      </div>`).join("");
   }
 
-  $("addForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const names = $("nameInput").value.split(",").map((s) => s.trim()).filter(Boolean);
-    for (const name of names) if (!state.roster.includes(name)) { state.roster.push(name); state.present.add(name); }
-    $("nameInput").value = "";
-    save(); onPresenceChange();
-  });
-
-  $("roster").addEventListener("click", (e) => {
-    const del = e.target.closest("[data-del]");
-    if (!del) return;
-    e.preventDefault();
-    const name = state.roster[+del.dataset.del];
-    if (!confirm(`Remove ${name} from the roster?`)) return;
-    state.roster.splice(+del.dataset.del, 1);
-    state.present.delete(name);
-    save(); onPresenceChange();
-  });
-  $("roster").addEventListener("change", (e) => {
-    const i = e.target.dataset.i;
-    if (i === undefined) return;
-    const name = state.roster[+i];
-    e.target.checked ? state.present.add(name) : state.present.delete(name);
-    save(); onPresenceChange();
-  });
-  $("allBtn").onclick = () => { state.roster.forEach((n) => state.present.add(n)); save(); onPresenceChange(); };
-  $("noneBtn").onclick = () => { state.present.clear(); save(); onPresenceChange(); };
-  $("manualN").onchange = (e) => { state.manualN = e.target.value ? +e.target.value : null; onPresenceChange(); };
-
-  function onPresenceChange() {
-    state.comboIdx = 0;
-    autoAssign(false);
-    renderAll();
-  }
-
-  // ---------- Count ----------
   function renderCount() {
-    const n = currentN();
-    const usingNames = state.present.size > 0;
-    $("manualN").disabled = usingNames;
-    if (usingNames) $("manualN").value = "";
-    $("countText").innerHTML = usingNames ? `<strong>${n}</strong> players present` : `<span class="muted">No one checked in.</span>`;
+    const n = N();
+    $("countText").innerHTML = `<strong>${n}</strong> of 8 here`;
     let note = "";
-    if (n && n < 5) note = `You need at least 5 players to field a team (have ${n}).`;
-    else if (n && n > 10) note = `With ${n} players there aren't enough minutes for everyone to play 2 quarters (max is 10 players).`;
+    if (n < MIN_N) note = `You need at least ${MIN_N} players to field a team (have ${n}).`;
     $("countNote").innerHTML = note ? `<div class="note">${note}</div>` : "";
   }
 
+  $("players").addEventListener("change", (e) => {
+    const h = e.target.dataset.here;
+    if (h === undefined) return;
+    const id = +h;
+    e.target.checked ? state.here.add(id) : state.here.delete(id);
+    e.target.closest(".player").classList.toggle("here", e.target.checked);
+    save(); onPresenceChange();
+  });
+  $("players").addEventListener("input", (e) => {
+    const n = e.target.dataset.name;
+    if (n === undefined) return;
+    state.names[+n] = e.target.value.trim() || DEFAULT_NAMES[+n];
+    save(); renderAssign(); renderLineup();
+  });
+  $("players").addEventListener("focusout", (e) => {
+    const n = e.target.dataset.name;
+    if (n !== undefined && !e.target.value.trim()) e.target.value = DEFAULT_NAMES[+n];
+  });
+  $("players").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.dataset.name !== undefined) e.target.blur();
+  });
+  $("allBtn").onclick = () => { IDS.forEach((i) => state.here.add(i)); save(); renderPlayers(); onPresenceChange(); };
+  $("resetNamesBtn").onclick = () => { state.names = DEFAULT_NAMES.slice(); save(); renderPlayers(); renderAssign(); renderLineup(); };
+
+  function onPresenceChange() {
+    state.comboIdx = 0;
+    fill(false);
+    renderCount(); renderCombos(); renderAssign(); renderLineup();
+  }
+
   // ---------- Combos ----------
-  function patternGrid(slots, names) {
+  function patternGrid(slots) {
     const head = `<tr><th></th>${[1, 2, 3, 4].map((q) => `<th>Q${q}</th>`).join("")}<th></th></tr>`;
     const rows = slots.map((m, i) => `
       <tr>
-        <td class="lbl">${names ? esc(names[i] || "Slot " + SLOT(i)) : "Slot " + SLOT(i)}</td>
+        <td class="lbl">Slot ${i + 1}</td>
         ${[0, 1, 2, 3].map((q) => `<td><span class="dot ${(m >> q) & 1 ? "on" : ""}"></span></td>`).join("")}
         <td class="flag">${E.threeInRow(m) ? (E.popcount(m) === 4 ? "all 4" : "3 in a row") : ""}</td>
       </tr>`).join("");
     return `<table class="grid">${head}${rows}</table>`;
   }
 
+  function explain(n) {
+    if (n === 5) return "With 5 players everyone plays every quarter.";
+    if (n === 6) return "Only 1 player sits each quarter, so 2 kids must play all 4 and the kids who sit Q1 or Q4 play 3 straight. This is unavoidable.";
+    if (n === 7) return "2 kids sit each quarter. Only Q2 and Q3 sit-outs break up a 3-quarter stint, and there are just 4 of those spots for 6 three-quarter kids, so 2 kids will play 3 in a row.";
+    return "";
+  }
+
   function renderCombos() {
-    const n = currentN();
     const sum = $("comboSummary"), box = $("combos");
-    if (!n || n < 5 || n > 10) {
-      sum.innerHTML = '<p class="muted">Check in players (or pick a number) to see the options.</p>';
+    if (!validN()) {
+      sum.innerHTML = `<p class="muted">Mark at least ${MIN_N} players as here to see the options.</p>`;
       box.innerHTML = "";
+      $("showAllRow").hidden = true;
       return;
     }
+    const n = N();
     const r = getCombos(n);
     const counts = {};
     r.combos[0].slots.forEach((m) => (counts[E.popcount(m)] = (counts[E.popcount(m)] || 0) + 1));
     const split = Object.keys(counts).sort((a, b) => b - a).map((q) => `${counts[q]} play ${q}`).join(", ");
     const best = r.combos.filter((c) => c.threeInRow === r.minThree).length;
+    $("showAllRow").hidden = best === r.combos.length;
     sum.innerHTML = `
       <div class="summary">
         <span class="pill">${n} players · 20 player-quarters</span>
@@ -300,13 +326,6 @@
       </button>`).join("");
   }
 
-  function explain(n) {
-    if (n === 5) return "With 5 players everyone plays every quarter.";
-    if (n === 6) return "Only 1 player sits each quarter, so 2 kids must play all 4 and the kids who sit Q1 or Q4 play 3 straight. This is unavoidable.";
-    if (n === 7) return "2 kids sit each quarter. Only Q2 and Q3 sit-outs break up a 3-quarter stint, and there are just 4 of those spots for 6 three-quarter kids, so 2 kids will play 3 in a row.";
-    return "";
-  }
-
   $("combos").addEventListener("click", (e) => {
     const c = e.target.closest("[data-c]");
     if (!c) return;
@@ -317,50 +336,132 @@
     const cur = selectedCombo();
     state.showAll = e.target.checked;
     state.comboIdx = Math.max(0, visibleCombos().indexOf(cur));
-    renderAll();
+    renderCombos(); renderAssign(); renderLineup();
   };
 
-  // ---------- Assignment ----------
-  function autoAssign(shuffle) {
-    const names = presentList();
-    if (shuffle) for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
-    state.assign = names;
+  // ---------- Assignment (drag & drop) ----------
+  function fill(shuffle) {
+    const ids = hereList();
+    if (shuffle) for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    state.assign = validN() ? ids : [];
   }
-  $("shuffleBtn").onclick = () => { autoAssign(true); renderAssign(); renderLineup(); };
+  $("fillBtn").onclick = () => { fill(false); renderAssign(); renderLineup(); };
+  $("shuffleBtn").onclick = () => { fill(true); renderAssign(); renderLineup(); };
   $("clearAssignBtn").onclick = () => { state.assign = []; renderAssign(); renderLineup(); };
+
+  const chip = (id, from) => `<div class="pchip" data-id="${id}" data-from="${from}">${esc(nameOf(id))}</div>`;
 
   function renderAssign() {
     const combo = selectedCombo();
     const el = $("assign");
     if (!combo) { el.innerHTML = '<p class="muted">Pick a combination first.</p>'; return; }
-    const names = presentList();
-    const usingNames = names.length > 0;
+    const placed = new Set(state.assign.filter((v) => v != null));
+    const pool = hereList().filter((id) => !placed.has(id));
     el.innerHTML = `
-      <table class="assign">
-        <tr><th>Slot</th><th>Player</th>${[1, 2, 3, 4].map((q) => `<th class="q">Q${q}</th>`).join("")}<th>Qtrs</th></tr>
-        ${combo.slots.map((m, i) => `
-          <tr>
-            <td><strong>${SLOT(i)}</strong></td>
-            <td>${usingNames ? `<select data-s="${i}">
-                <option value="">— pick —</option>
-                ${names.map((n) => `<option ${state.assign[i] === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
-              </select>` : '<span class="muted small">add names in step 1</span>'}</td>
-            ${[0, 1, 2, 3].map((q) => `<td class="q"><span class="dot ${(m >> q) & 1 ? "on" : ""}"></span></td>`).join("")}
-            <td>${E.popcount(m)}${E.threeInRow(m) ? ' <span class="flag">●</span>' : ""}</td>
-          </tr>`).join("")}
-      </table>
-      <p class="muted small" style="margin:8px 0 0"><span class="flag">●</span> = plays 3+ quarters in a row. Picking a name already used swaps the two players.</p>`;
+      <div class="dnd">
+        <div>
+          <p class="col-title">Players</p>
+          <div class="pool" data-drop="pool">${pool.map((id) => chip(id, "pool")).join("")}</div>
+        </div>
+        <div>
+          <p class="col-title">Slots</p>
+          <div class="qhead"><span style="width:18px"></span><span></span><span class="pat"><span>1</span><span>2</span><span>3</span><span>4</span><span style="width:1.6em"></span></span></div>
+          <div class="slots">
+            ${combo.slots.map((m, i) => `
+              <div class="slot">
+                <span class="sl">${i + 1}</span>
+                <div class="drop" data-drop="${i}">${state.assign[i] != null ? chip(state.assign[i], i) : ""}</div>
+                <span class="pat">${[0, 1, 2, 3].map((q) => `<span class="dot ${(m >> q) & 1 ? "on" : ""}"></span>`).join("")}<span class="qn">${E.popcount(m)}${E.threeInRow(m) ? '<span class="flag">●</span>' : ""}</span></span>
+              </div>`).join("")}
+          </div>
+        </div>
+      </div>
+      <p class="muted small" style="margin:10px 0 0">Drag a player onto a slot. Dropping on a filled slot swaps the two players. You can also tap a player, then tap where they should go. <span class="flag">●</span> = plays 3+ quarters in a row.</p>`;
   }
 
-  $("assign").addEventListener("change", (e) => {
-    const s = e.target.dataset.s;
-    if (s === undefined) return;
-    const i = +s, name = e.target.value;
-    const prev = state.assign[i];
-    const j = state.assign.indexOf(name);
-    if (name && j !== -1 && j !== i) state.assign[j] = prev || "";
-    state.assign[i] = name;
+  function move(id, from, to) {
+    if (String(from) === String(to)) return;
+    if (to === "pool") {
+      if (from !== "pool") state.assign[+from] = null;
+    } else {
+      const t = +to;
+      const occupant = state.assign[t] ?? null;
+      if (from !== "pool") state.assign[+from] = occupant;
+      state.assign[t] = id;
+    }
     renderAssign(); renderLineup();
+  }
+
+  let drag = null, selected = null;
+  const targetAt = (x, y) => document.elementFromPoint(x, y)?.closest("[data-drop]") || null;
+  const clearOver = () => document.querySelectorAll(".over").forEach((n) => n.classList.remove("over"));
+
+  $("assign").addEventListener("pointerdown", (e) => {
+    const c = e.target.closest(".pchip");
+    if (!c || e.button > 0) return;
+    e.preventDefault();
+    const r = c.getBoundingClientRect();
+    drag = { id: +c.dataset.id, from: c.dataset.from, chip: c, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ghost: null };
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+      const g = drag.chip.cloneNode(true);
+      g.classList.add("ghost"); g.classList.remove("selected");
+      g.style.width = drag.w + "px";
+      document.body.appendChild(g);
+      drag.ghost = g;
+      drag.chip.classList.add("dragging");
+    }
+    drag.ghost.style.left = e.clientX - drag.dx + "px";
+    drag.ghost.style.top = e.clientY - drag.dy + "px";
+    clearOver();
+    const t = targetAt(e.clientX, e.clientY);
+    if (t) t.classList.add("over");
+    // Auto-scroll near the viewport edges
+    const edge = 60;
+    if (e.clientY < edge) window.scrollBy(0, -12);
+    else if (e.clientY > window.innerHeight - edge) window.scrollBy(0, 12);
+  });
+
+  function endDrag(e, cancelled) {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    clearOver();
+    if (d.ghost) {
+      d.ghost.remove();
+      d.chip.classList.remove("dragging");
+      if (cancelled) return;
+      const t = targetAt(e.clientX, e.clientY);
+      selected = null;
+      if (t) move(d.id, d.from, t.dataset.drop);
+      return;
+    }
+    if (cancelled) return;
+    // Tap: select, or complete a tap-to-move
+    if (selected && selected.id !== d.id) {
+      const s = selected; selected = null;
+      move(s.id, s.from, d.from);
+    } else if (selected && selected.id === d.id) {
+      selected = null; renderAssign();
+    } else {
+      selected = { id: d.id, from: d.from };
+      d.chip.classList.add("selected");
+    }
+  }
+  window.addEventListener("pointerup", (e) => endDrag(e, false));
+  window.addEventListener("pointercancel", (e) => endDrag(e, true));
+
+  // Tap on an empty slot / pool area while a player is selected
+  $("assign").addEventListener("click", (e) => {
+    if (!selected || e.target.closest(".pchip")) return;
+    const t = e.target.closest("[data-drop]");
+    if (!t) return;
+    const s = selected; selected = null;
+    move(s.id, s.from, t.dataset.drop);
   });
 
   // ---------- Lineup ----------
@@ -368,9 +469,8 @@
     const combo = selectedCombo();
     const el = $("lineup");
     if (!combo) { el.innerHTML = '<p class="muted">Your quarter-by-quarter lineup will show here.</p>'; return; }
-    const usingNames = presentList().length > 0;
-    const label = (i) => (usingNames && state.assign[i]) ? esc(state.assign[i]) : `<span class="muted">Slot ${SLOT(i)}</span>`;
-    const missing = usingNames ? combo.slots.filter((_, i) => !state.assign[i]).length : 0;
+    const label = (i) => (state.assign[i] != null ? esc(nameOf(state.assign[i])) : `<span class="muted">Slot ${i + 1}</span>`);
+    const missing = combo.slots.filter((_, i) => state.assign[i] == null).length;
 
     const quarters = [0, 1, 2, 3].map((q) => {
       const on = [], off = [];
@@ -391,13 +491,8 @@
       `<div class="lineup">${quarters}</div>` + totals;
   }
 
-  function renderAll() {
-    $("showAll").checked = state.showAll;
-    renderRoster(); renderCount(); renderCombos(); renderAssign(); renderLineup();
-  }
-
-  autoAssign(false);
-  renderAll();
+  fill(false);
+  renderPlayers(); renderCount(); renderCombos(); renderAssign(); renderLineup();
 })();
 </script>
 </body>
